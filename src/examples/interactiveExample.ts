@@ -13,6 +13,7 @@ export interface InteractiveExampleParams
     settings?: Record<string, SettingConfig>,
     _settings?: RulebookSettings, // protected: has the actual settings object created from raw input above
     simulator?: InteractiveExampleSimulatorParams,
+    draws?: boolean, // false = this example deliberately produces text only; the audit skips its canvas check
 }
 
 const FAKE_PLAYER_NAMES = ["Anna", "Bella", "Chris", "Dennis", "Erik", "Frank", "Gini", "Harry", "Ingrid", "James", "Kayla", "Lily"];
@@ -41,7 +42,8 @@ export const createExampleHTMLForNode = (data:InteractiveExampleParams, node:HTM
     const btn = document.createElement("button");
     nodeUI.appendChild(btn);
     btn.classList.add("rulebook-example-button");
-    btn.innerHTML = data.buttonText;
+    // an example without its own button text must not render the string "undefined"
+    btn.innerHTML = data.buttonText ?? "Give me an example turn!";
 
     const closeBtn = document.createElement("button");
     nodeUI.appendChild(closeBtn);
@@ -102,11 +104,13 @@ export class InteractiveExample
     generateCallback: Function;
     busy:boolean;
     settings: RulebookSettings;
+    draws: boolean;
     
     constructor(params:InteractiveExampleParams = {})
     {
         this.id = params.id;
         this.busy = false;
+        this.draws = params.draws ?? true;
         
         this.buttonText = params.buttonText ?? "Give me an example turn!";
         if(params._settings) { this.settings = params._settings; }
@@ -117,7 +121,7 @@ export class InteractiveExample
         if(!this.node) { console.error(`Interactive example cannot find its button/node with id ${this.id}`); return; }
 
         // if you create this object directly, this creates the necessary HTML for it ...
-        if(this.node.innerHTML.trim().length <= 0) { createExampleHTMLForNode(params, params.node); }
+        if(this.node.innerHTML.trim().length <= 0) { createExampleHTMLForNode(params, this.node); }
 
         // ... because THIS expects that HTML to already exists and makes it interactive
         this.makeButtonsInteractive();
@@ -177,13 +181,24 @@ export class InteractiveExample
             this.generateButton.classList.add("rulebook-example-button-active");
             this.closeButton.classList.add("rulebook-example-button-active");
 
-            await this.generateCallback();
-
-            this.closeButton.style.display = "block";
-            this.busy = false;
-            btn.disabled = false;
-            btn.style.opacity = "1.0";
-            btn.innerHTML = this.buttonText;
+            // A throwing callback used to leave the button disabled and surface only as an unhandled
+            // rejection, which nothing but the audit harness could see (and it saw a timeout).
+            try
+            {
+                await this.generateCallback();
+            }
+            catch(error)
+            {
+                this.showError(error);
+            }
+            finally
+            {
+                this.closeButton.style.display = "block";
+                this.busy = false;
+                btn.disabled = false;
+                btn.style.opacity = "1.0";
+                btn.innerHTML = this.buttonText;
+            }
         });
 
         const btnClose = this.node.getElementsByClassName("rulebook-example-button-close")[0] as HTMLButtonElement;
@@ -199,6 +214,16 @@ export class InteractiveExample
     setGenerationCallback(func:Function)
     {
         this.generateCallback = func;
+    }
+
+    showError(error:any)
+    {
+        const node = document.createElement("pre");
+        node.classList.add("rulebook-example-error");
+        node.textContent = `This example could not be generated: ${error?.message ?? String(error)}`;
+        this.contentNode.style.display = "block";
+        this.contentNode.appendChild(node);
+        console.error(`[Rulebook] example "${this.id}" failed`, error);
     }
 
     getOutputBuilder()
@@ -235,7 +260,8 @@ export class InteractiveExample
         const arr = [];
         for(let i = 0; i < num; i++)
         {
-            arr.push(list.splice(Math.floor(Math.random() * list.length), 1));
+            // splice returns a list of the removed elements; the caller expects the elements themselves
+            arr.push(list.splice(Math.floor(Math.random() * list.length), 1)[0]);
         }
         return arr;
     }

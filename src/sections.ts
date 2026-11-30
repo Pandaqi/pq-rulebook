@@ -1,6 +1,6 @@
 import { findSheetForRulebookIcon, getAllRulebookIconKeys, getRulebookIconNode } from "./icons";
 import type { RulebookParams } from "./rulebook";
-import { ICONS } from "./theme/style";
+import { ICONS } from "./theme/applyStyles";
 import { toggleSectionFold } from "./toolbar";
 
 export const DEFAULT_SECTION_CLASS = "rulebook-section";
@@ -21,7 +21,7 @@ export class RulebookSection
     constructor(headingNode:HTMLHeadingElement)
     {
         this.headingNode = headingNode;
-        this.headingNode.id = getHeadingID(this.headingNode.innerHTML);
+        this.headingNode.id = getHeadingID(this.headingNode.textContent ?? "");
         this.level = this.headingNode ? parseInt(this.headingNode.tagName.slice(-1)) : 1;
         this.content = [];
     }
@@ -46,66 +46,150 @@ export const createRootSection = (params:RulebookParams) =>
     return sectionRoot;
 }
 
-export const getHeadingID = (s:string) => 
-{ 
-    let humanized = s.replaceAll(" ", "-").toLowerCase(); 
-    if(!humanized.charAt(0).match(/[a-z]/i)) { humanized = humanized.slice(-1); }
-    return humanized;
+// A readable, selector-safe anchor. The old version took the last character of anything that did not
+// start with a letter (an emoji heading became the id ">"), which produced anchors that no link could
+// ever target.
+export const getHeadingID = (s:string) : string =>
+{
+    const base = (s ?? "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/['’`]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+    if(!base) { return "section"; }
+    return /^[a-z]/.test(base) ? base : `section-${base}`;
+}
+
+// Two headings may share a title ("Example" appears more than once). Anchors must stay unique or the
+// table of contents would always jump to the first one.
+export const ensureUniqueHeadingIDs = (root:RulebookSection) =>
+{
+    const seen = new Set<string>();
+    const walk = (section:RulebookSection) =>
+    {
+        let id = section.headingNode.id || "section";
+        if(seen.has(id))
+        {
+            let counter = 2;
+            while(seen.has(`${id}-${counter}`)) { counter++; }
+            id = `${id}-${counter}`;
+            section.headingNode.id = id;
+        }
+        seen.add(id);
+
+        for(const child of section.content)
+        {
+            if(child instanceof RulebookSection) { walk(child); }
+        }
+    }
+    walk(root);
 }
 
 export const getAllSections = (node:HTMLElement) => { return Array.from(node.getElementsByClassName(DEFAULT_SECTION_CLASS)) as HTMLElement[]; }
+
+export const getSectionNodes = (root:RulebookSection) : HTMLElement[] =>
+{
+    const nodes:HTMLElement[] = [];
+    const walk = (section:RulebookSection) =>
+    {
+        if(section.node) { nodes.push(section.node); }
+        for(const child of section.content)
+        {
+            if(child instanceof RulebookSection) { walk(child); }
+        }
+    }
+    walk(root);
+    return nodes;
+}
+
+// Every section below the root, in reading order. Used by the public API (`PQRulebook`).
+export const flattenSections = (root:RulebookSection) : RulebookSection[] =>
+{
+    const sections:RulebookSection[] = [];
+    const walk = (section:RulebookSection) =>
+    {
+        for(const child of section.content)
+        {
+            if(!(child instanceof RulebookSection)) { continue; }
+            sections.push(child);
+            walk(child);
+        }
+    }
+    walk(root);
+    return sections;
+}
+
+export const findSectionByID = (root:RulebookSection, id:string) : RulebookSection | null =>
+{
+    if(root.headingNode.id === id) { return root; }
+    for(const child of root.content)
+    {
+        if(!(child instanceof RulebookSection)) { continue; }
+        const match = findSectionByID(child, id);
+        if(match) { return match; }
+    }
+    return null;
+}
+
+const HEADING_TAG = /^H([1-6])$/;
+
+const headingLevelOf = (node:Element) : number =>
+{
+    const match = HEADING_TAG.exec(node.tagName);
+    return match ? parseInt(match[1]) : 0;
+}
+
+// The level the actual rulebook sections sit on. Content is written with whatever heading level the
+// author felt like (`##` in one rulebook, `#` or `###` in another), and a page may put its own title
+// above the rulebook. The old walker assumed "the first heading is one level below the root" and could
+// not cope with anything else: a lone <h1> above `##` content made it pop the root off an empty stack,
+// which threw and left every rulebook on the site unrendered. Reading the level from the content makes
+// all of those shapes work.
+const findBaseLevel = (levels:number[]) : number =>
+{
+    if(levels.length <= 0) { return 1; }
+
+    const first = levels[0];
+    const following = levels.slice(1);
+    // A lone heading above everything else is a document title, not the level of the sections.
+    if(following.length > 0 && first < Math.min(...following)) { return Math.min(...following); }
+    return Math.min(...levels);
+}
 
 export const findSections = (node:HTMLElement, parentSection:RulebookSection) =>
 {
     const children = Array.from(node.children) as HTMLElement[];
     if(children.length <= 0) { return; }
 
-    let sectionHierarchy = [parentSection];
+    const baseLevel = findBaseLevel(children.map(headingLevelOf).filter((level) => level > 0));
+
+    // `hierarchy[0]` is what everything hangs from; each following entry is one section deeper. A
+    // heading at `baseLevel` is a top-level section, `baseLevel + 1` nests inside it, and so on.
+    const hierarchy = [parentSection];
     for(const child of children)
     {
-        const isHeading = child instanceof HTMLHeadingElement
-        const curLevel = sectionHierarchy.length;
-        const curSection = sectionHierarchy[sectionHierarchy.length - 1];
-        if(!isHeading)
+        const level = headingLevelOf(child);
+        const curSection = hierarchy[hierarchy.length - 1];
+
+        // Not a heading, or a heading above the sections (a page title): plain content of the section
+        // we are in. Nothing is dropped, so the text always stays readable.
+        if(level <= 0 || level < baseLevel)
         {
             curSection.addContent(child);
             continue;
         }
 
-        const isHeadingSameLevel = child.tagName == `H${curLevel}`;
-        const isHeadingLowerLevel = child.tagName == `H${curLevel+1}`;
-        const isHeadingHigherLevel = !isHeadingSameLevel && !isHeadingLowerLevel;
+        // Clamped to one deeper than the current section, so a skipped level (`##` straight to `####`)
+        // nests instead of silently disappearing.
+        const depth = Math.min(level - baseLevel + 1, hierarchy.length);
+        while(hierarchy.length > depth) { hierarchy.pop(); }
 
         const newSection = new RulebookSection(child as HTMLHeadingElement);
-
-        // on same level? start a new section as child of current parent
-        if(isHeadingSameLevel) 
-        {
-            sectionHierarchy.pop();
-            const parentSection = sectionHierarchy[sectionHierarchy.length-1];
-            parentSection.addContent(newSection);
-            sectionHierarchy.push(newSection);
-        } 
-        
-        // on lower level? recurse into it and save whatever child sections we get back
-        if(isHeadingLowerLevel) 
-        {
-            curSection.addContent(newSection);
-            sectionHierarchy.push(newSection);
-        }
-
-        // on higher level (which can be MULTIPLE jumps? just remove what we're doing now to go back to parent as "current/last section"
-        if(isHeadingHigherLevel)
-        {
-            const newLevel = parseInt(child.tagName.slice(-1));
-            while(sectionHierarchy.length >= newLevel)
-            {
-                sectionHierarchy.pop();
-            }
-            const parentSection = sectionHierarchy[sectionHierarchy.length-1];
-            parentSection.addContent(newSection);
-            sectionHierarchy.push(newSection);            
-        }
+        hierarchy[hierarchy.length - 1].addContent(newSection);
+        hierarchy.push(newSection);
     }
 }
 
@@ -121,13 +205,29 @@ export const makeSectionHeader = (section:RulebookSection, indices = [], params:
     const header = document.createElement("header");
     div.appendChild(header);
     header.classList.add(DEFAULT_SECTION_HEADER_CLASS);
+    header.dataset.level = String(section.getLevel());
+    header.dataset.sectionId = section.headingNode.id;
 
     if(!flat)
     {
-        header.addEventListener("click", () => {
-            if(header.dataset.folded == "true") { toggleSectionFold(div, false); }
-            else { toggleSectionFold(div, true); }
-        })
+        // headers are clickable: give keyboard users the same affordance
+        header.setAttribute("role", "button");
+        header.setAttribute("tabindex", "0");
+        header.setAttribute("aria-expanded", "true");
+
+        const activate = () =>
+        {
+            const folded = header.dataset.folded == "true";
+            toggleSectionFold(div, !folded);
+        }
+
+        header.addEventListener("click", activate);
+        header.addEventListener("keydown", (ev) =>
+        {
+            if(ev.key !== "Enter" && ev.key !== " ") { return; }
+            ev.preventDefault();
+            activate();
+        });
     }
 
     const hierarchyDisplay = document.createElement("div");
@@ -151,11 +251,10 @@ export const makeSectionHeader = (section:RulebookSection, indices = [], params:
             icon = document.createElement("span");
         } else {
             icon = getRulebookIconNode(iconID, findSheetForRulebookIcon(iconID, params));
-            icon.style.width = "36px";
-            icon.style.height = "36px";
         }
 
         icon.classList.add(`rules-icon`,`rules-icon-${iconID}`);
+        icon.setAttribute("aria-hidden", "true");
         cont.appendChild(icon);
         cont.appendChild(section.headingNode.cloneNode(true));
 
@@ -169,6 +268,7 @@ export const makeSectionHeader = (section:RulebookSection, indices = [], params:
 
     const arrow = document.createElement("div");
     arrow.classList.add("rulebook-section-arrow");
+    arrow.setAttribute("aria-hidden", "true");
     header.appendChild(arrow);
     arrow.innerHTML = "&uarr;";
     if(flat) { arrow.innerHTML = "&darr;" }
@@ -205,6 +305,8 @@ export const makeSectionInteractiveRecursively = (section:RulebookSection, indic
     {
         node = document.createElement("div");
         node.classList.add(DEFAULT_SECTION_CLASS);
+        node.dataset.level = String(section.getLevel());
+        node.dataset.sectionId = section.headingNode.id;
         section.setRootNode(node);
  
         if(section.forbidFolding)
@@ -228,7 +330,7 @@ export const getSectionAsFlatHTML = (section:RulebookSection, params:RulebookPar
 
 export const unfoldAllSectionsAbove = (node: HTMLElement) =>
 {
-    let parentElement = node;
+    let parentElement: HTMLElement | null = node;
     while(parentElement)
     {
         if(parentElement.classList.contains(DEFAULT_SECTION_CLASS)) { toggleSectionFold(parentElement, false); }

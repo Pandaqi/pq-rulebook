@@ -7,29 +7,15 @@ I improve this system whenever I create a new rulebook (and/or need some new fun
 The general wish list is ...
 
 * DIST: Bundled JS for use as static file (instead of imported TypeScript).
-* STYLING: Easy ways to overhaul your rulebook's style + prevent all these rulebooks from looking the same.
-  * Font size could be SMALLER IN GENERAL (in print)
-* MORE INTERACTIVITY: 
-  * Easy support for animations / videos
-  * More tools for the interactive examples (once I've made enough to see patterns and what functionality is most needed)
-* HEADER: Add the NAME OF THE GAME to the rulebooks, as now you don't have any clue!
-  * The Paged.js header thing can also mention `GameName > CurrentSection` for clarity
-* TOC: Rulebooks might like a "table of contents"?
 
-## Bugs
 
-* You can't print, cancel, then print again when using Paged.js -> It crashes completely then (not the first time) and I have no clue why. **We can't use Paged as our 100% print feature unless I figure out how to make it work 100% of the time.**
-* FIX: Rulebook tables look a bit ugly and weirdly sized still => 
-  * Smaller text size by default.
-  * The name of the thing should go BELOW the image (perhaps only in certain states)
-  * Less generous padding/whitespace around it all.
+
 
 ## Niceties
 
-* Extra buttons in toolbar: "fold/unfold rulebook tables" (or at least provide an alternative view where they're fully listed, nothing to click anymore)
-* Perhaps make Rulebook Table Icons _smaller_ when printing, because now they take up a loooot of space
-* More direct access to stuff inside the rulebook after parsing. (To do custom modifications, reading of properties, etc.)
-
+* MORE INTERACTIVITY: 
+  * Easy support for animations / videos
+  * More tools for the interactive examples (once I've made enough to see patterns and what functionality is most needed)
 
 ## V1 -> V2 Migration Changelog
 

@@ -1,0 +1,117 @@
+name: Release
+
+# Manual release: bumps the version, commits and tags it, publishes to npm, and opens a GitHub
+# release with the standalone browser bundle attached.
+#
+# One-time setup, in this repository: Settings -> Secrets and variables -> Actions -> New repository
+# secret named `NPM_TOKEN`. A granular npm access token with "Read and write" on
+# @pandaqi/pq-rulebook is enough (npm -> Access Tokens -> Generate New Token -> Granular).
+#
+# Nothing else releases: pushing to main never publishes. Run it from Actions -> Release -> Run
+# workflow, on the default branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Which part of the version to bump"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
+
+permissions:
+  contents: write # push the version commit and tag, create the release
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # A release must come from the default branch, so the tag always points at published history.
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Check the npm token
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::No NPM_TOKEN secret. Add one under Settings -> Secrets and variables -> Actions, then run this again."
+            exit 1
+          fi
+
+      # `bun.lock` has to be committed for this to be pinned; until it is, the release still runs, with
+      # a warning in the log rather than a failure nobody can read.
+      - name: Install
+        run: |
+          if git ls-files --error-unmatch bun.lock > /dev/null 2>&1; then
+            bun install --frozen-lockfile
+          else
+            echo "::warning::bun.lock is not committed, so this install is not pinned. Commit it for reproducible releases."
+            bun install
+          fi
+
+      - name: Type check
+        run: bun run typecheck
+
+      # The stylesheet is embedded in index.ts as a generated string; a stale copy would ship old CSS.
+      - name: Check the generated stylesheet
+        run: bun run check:style
+
+      - name: Build
+        run: bun run build
+
+      # A package that is not on npm yet publishes the version already in package.json, so the first
+      # release is v1.0.0 instead of skipping to 1.0.1; every later run bumps.
+      #
+      # `npm version` refuses a dirty tree, so a build that writes into the repository (instead of
+      # dist/, which is ignored) stops here rather than shipping something unexpected.
+      - name: Bump version, commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          NAME=$(jq -r .name package.json)
+          VERSION=$(jq -r .version package.json)
+          if npm view "$NAME@$VERSION" version > /dev/null 2>&1; then
+            npm version "${{ inputs.bump }}" -m "Release %s"
+          else
+            echo "First release: $NAME@$VERSION is not on npm yet, so it is tagged as it is."
+            git tag -a "v$VERSION" -m "Release $VERSION"
+          fi
+
+      - name: Push the version commit and tag
+        run: git push origin HEAD --follow-tags
+
+      # `prepublishOnly` rebuilds from the bumped sources, so the tarball always matches the tag.
+      - name: Publish to npm
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(jq -r .version package.json)
+          gh release create "v$VERSION" \
+            --title "v$VERSION" \
+            --generate-notes \
+            "dist/pq-rulebook.global.js#Browser bundle (IIFE): globalThis.PQ_RULEBOOK"

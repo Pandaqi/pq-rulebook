@@ -1,0 +1,76 @@
+{
+  "name": "@pandaqi/pq-rulebook",
+  "version": "1.0.0",
+  "description": "Turn an HTML/Markdown page into an interactive, printable rulebook for a board game.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Pandaqi",
+  "homepage": "https://github.com/Pandaqi/pq-rulebook#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pandaqi/pq-rulebook.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Pandaqi/pq-rulebook/issues"
+  },
+  "keywords": [
+    "rulebook",
+    "board-games",
+    "tabletop",
+    "interactive",
+    "markdown",
+    "paged.js",
+    "pandaqi"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./global": {
+      "types": "./dist/global.d.ts",
+      "default": "./dist/global.js"
+    },
+    "./style.css": "./dist/theme/style.css",
+    "./examples": {
+      "types": "./dist/examples/index.d.ts",
+      "default": "./dist/examples/index.js"
+    },
+    "./*.mjs": {
+      "default": "./dist/*.mjs"
+    },
+    "./*.js": {
+      "default": "./dist/*.js"
+    },
+    "./*.cjs": {
+      "default": "./dist/*.cjs"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "DOCS.md",
+    "LICENSE.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "gen:style": "bun run scripts/generate-style.mjs",
+    "check:style": "bun run scripts/generate-style.mjs --check",
+    "prepublishOnly": "bun run build"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -8,15 +8,33 @@ I use it for my "playful rules" at [Pandaqi](https://pandaqi.com). It is finishe
 
 ## How To Use?
 
+```
+bun add @pandaqi/pq-rulebook
+# or
+npm install @pandaqi/pq-rulebook
+```
+
 Three steps.
 
-* Add the library to your project (everything in `src` folder). 
 * Write your rulebook (in Markdown, or just plain HTML) and put it inside an element with id `rulebook-content`
 * On the page containing your rulebook, include a script that calls `loadRulebook(config)` at some point.
 
-See the docs for everything `config` can do. You likely don't need any of it and can just ignore it!
+```ts
+import { loadRulebook } from "@pandaqi/pq-rulebook";
 
-@TODO: I'm looking into providing a compiled `.js` file and hosting this as a Node package.
+loadRulebook();
+```
+
+A page without a bundler can load the standalone build instead, which also carries the built-in stylesheet:
+
+```html
+<script src="https://unpkg.com/@pandaqi/pq-rulebook/dist/pq-rulebook.global.js"></script>
+<script>PQ_RULEBOOK.loadRulebook();</script>
+```
+
+A page that links the stylesheet itself (`dist/theme/style.css`) should import `@pandaqi/pq-rulebook/global` instead of the main entry: the main entry also embeds that CSS in the bundle, which would then download twice.
+
+See the docs for everything `config` can do. You likely don't need any of it and can just ignore it!
 
 ## Why To Use?
 
@@ -35,6 +53,17 @@ It is somewhat opinionated. For example, it only supports sections and subsectio
 Using PDFs for (board game) rulebooks is absolutely the right choice in many situations. You have way more control over layout and can make it look much prettier. In fact, all the board games I sell for money (at my online store) have PDF rulebooks. 
 
 I made this framework purely because I wanted my rulebooks to be _interactive_, _open source_, _free to access_, and _easy to edit_. An experiment, an innovation, a different way to do it.
+
+## Development
+
+```
+bun install
+bun run typecheck   # tsc, no emit
+bun run gen:style   # regenerate src/theme/style.generated.ts from src/theme/style.css
+bun run build       # dist/: ESM + .d.ts, the stylesheet, paged.js, the Hugo shortcodes, and an IIFE bundle
+```
+
+[A GitHub Actions workflow](.github/workflows/release.yml) publishes a release: run **Release** in the Actions tab, pick a version bump, and it tags the commit, publishes `@pandaqi/pq-rulebook` to npm and creates a GitHub release with the browser bundle attached. It needs one repository secret, `NPM_TOKEN`.
 
 ## HUGO Integration
 
