@@ -36,6 +36,14 @@
       "types": "./dist/global.d.ts",
       "default": "./dist/global.js"
     },
+    "./rules-aid": {
+      "types": "./dist/rules-aid/index.d.ts",
+      "default": "./dist/rules-aid/index.js"
+    },
+    "./rules-aid/global": {
+      "types": "./dist/rules-aid/global.d.ts",
+      "default": "./dist/rules-aid/global.js"
+    },
     "./style.css": "./dist/theme/style.css",
     "./examples": {
       "types": "./dist/examples/index.d.ts",
@@ -58,6 +66,7 @@
   "files": [
     "dist",
     "README.md",
+    "RULES-AID.md",
     "DOCS.md",
     "LICENSE.md"
   ],
@@ -66,6 +75,7 @@
   },
   "scripts": {
     "build": "bun run scripts/build.mjs",
+    "test": "bun test tests",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "gen:style": "bun run scripts/generate-style.mjs",
     "check:style": "bun run scripts/generate-style.mjs --check",
@@ -75,9 +85,11 @@
     "docs:preview": "vitepress preview docs"
   },
   "dependencies": {
-    "@pandaqi/pq-webprint": "file:../pq-webprint"
+    "@pandaqi/pq-rules-aid": "^1.0.1",
+    "@pandaqi/pq-webprint": "^1.0.0"
   },
   "devDependencies": {
+    "happy-dom": "^21.0.4",
     "typescript": "5.9.3",
     "vitepress": "^1.6.4"
   }

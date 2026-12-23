@@ -15,6 +15,7 @@ export const STATIC_FILES = [
 ];
 
 export const BUNDLE_FILE = "pq-rulebook.global.js";
+export const RULES_AID_BUNDLE_FILE = "pq-rulebook.rules-aid.global.js";
 
 // Everything a host has to serve for the library to work.
-export const SHIPPED_FILES = [...STATIC_FILES.map(([, target]) => target), BUNDLE_FILE];
+export const SHIPPED_FILES = [...STATIC_FILES.map(([, target]) => target), BUNDLE_FILE, RULES_AID_BUNDLE_FILE];

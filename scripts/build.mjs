@@ -123,6 +123,27 @@ run([
     "--minify",
 ]);
 
+console.log(pad("bundle") + "dist/pq-rulebook.rules-aid.global.js (IIFE)");
+// The pq-rules-aid ES modules call their chunk-preload helper with `import.meta.url`. Every chunk is
+// inlined here, so the base URL is never used: defining it as "" keeps `import.meta` (a syntax error in
+// a classic script) out of the bundle.
+const rulesAidBundle = await Bun.build({
+    entrypoints: [join(root, "scripts", "global-entry-rules-aid.ts")],
+    outdir: dist,
+    naming: "pq-rulebook.rules-aid.global.js",
+    format: "iife",
+    target: "browser",
+    minify: true,
+    define: { "import.meta.url": '""' },
+});
+if(!rulesAidBundle.success)
+{
+    for(const log of rulesAidBundle.logs) { console.error(log); }
+    throw new Error("could not bundle the rules-aid IIFE build");
+}
+const rulesAidOutput = rulesAidBundle.outputs[0];
+console.log(`${pad("  ")}pq-rulebook.rules-aid.global.js  ${(Number(rulesAidOutput.size) / 1024).toFixed(0)} KB`);
+
 console.log(pad("verify") + "exports, specifiers, folder subpaths, copied files");
 await import("./verify.mjs");
 

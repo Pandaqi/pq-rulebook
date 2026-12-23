@@ -53,6 +53,14 @@ Print deliberately uses its own colours and type size. Override those with an `@
 | --- | --- | --- |
 | `toolbar` | `boolean` | Show the toolbar. Default `true`. |
 
+## Rules aid
+
+| Key | Type | |
+| --- | --- | --- |
+| `rulesAid` | `boolean \| object` | `false` disables the rules-aid panel. An object sets `label`, `hint`, `panelTitle`, `closeLabel`, `autoBind`, `follow` and `mount`. Default: enabled when a tree host and a mounter exist. |
+
+See [Rules aid](/guide/rules-aid) for the markup, entries and styling.
+
 ## Icons
 
 | Key | Type | |

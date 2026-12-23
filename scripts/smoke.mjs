@@ -26,6 +26,7 @@ const entry = (file) => pathToFileURL(join(dist, file)).href;
 
 const library = await import(entry("index.js"));
 assert.equal(typeof library.loadRulebook, "function", "dist/index.js does not export loadRulebook()");
+assert.equal(typeof library.registerRulesAidMounter, "function", "dist/index.js does not export registerRulesAidMounter()");
 
 const standaloneOnly = await import(entry("global.js"));
 assert.equal(typeof standaloneOnly.loadRulebook, "function", "dist/global.js does not export loadRulebook()");
@@ -35,4 +36,16 @@ new Function(standalone)();
 
 assert.equal(typeof globalThis.PQ_RULEBOOK.loadRulebook, "function", "the IIFE bundle does not define PQ_RULEBOOK.loadRulebook");
 
-console.log("smoke: dist/index.js and dist/global.js import, and the IIFE bundle defines PQ_RULEBOOK");
+const rulesAidEntry = await import(entry("rules-aid/index.js"));
+assert.equal(typeof rulesAidEntry.loadRulebook, "function", "dist/rules-aid/index.js does not export loadRulebook()");
+
+const rulesAidGlobal = await import(entry("rules-aid/global.js"));
+assert.equal(typeof rulesAidGlobal.loadRulebook, "function", "dist/rules-aid/global.js does not export loadRulebook()");
+
+const standaloneRulesAid = readFileSync(join(dist, "pq-rulebook.rules-aid.global.js"), "utf8");
+new Function(standaloneRulesAid)();
+
+assert.equal(typeof globalThis.PQ_RULEBOOK.loadRulebook, "function", "the rules-aid IIFE bundle does not define PQ_RULEBOOK.loadRulebook");
+assert.equal(typeof globalThis.PQ_RULEBOOK.registerRulesAidMounter, "function", "the rules-aid IIFE bundle does not export registerRulesAidMounter()");
+
+console.log("smoke: dist/index.js, dist/global.js, both rules-aid entries and both IIFE bundles load");

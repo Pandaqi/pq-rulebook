@@ -34,6 +34,22 @@ A page without a bundler can load the standalone build instead, which also carri
 
 A page that links the stylesheet itself (`dist/theme/style.css`) should import `@pandaqi/pq-rulebook/global` instead of the main entry: the main entry also embeds that CSS in the bundle, which would then download twice.
 
+### Rules aid (decision trees)
+
+A rulebook can show a decision tree from [`@pandaqi/pq-rules-aid`](https://rulesaid.pandaqi.com) in a side panel on wide screens or a full-screen overlay on narrow ones. Put a tree in the content and use the with-aid entry:
+
+```html
+<pq-rules-aid src="/trees/turn.ruletree"></pq-rules-aid>
+```
+
+```ts
+import { loadRulebook } from "@pandaqi/pq-rulebook/rules-aid";
+
+loadRulebook();
+```
+
+Or load `dist/pq-rulebook.rules-aid.global.js` with a plain `<script>` tag. The core entry does not import `@pandaqi/pq-rules-aid`, so rulebooks without a tree stay lean. Link `@pandaqi/pq-rules-aid/style.css` for the tree itself. [RULES-AID.md](RULES-AID.md) covers the options, entries and Hugo setup.
+
 See the docs for everything `config` can do. You likely don't need any of it and can just ignore it!
 
 ## Why To Use?
@@ -59,6 +75,7 @@ I made this framework purely because I wanted my rulebooks to be _interactive_, 
 ```
 bun install
 bun run typecheck   # tsc, no emit
+bun test tests      # unit tests (happy-dom)
 bun run gen:style   # regenerate src/theme/style-generated.ts from src/theme/style.css
 bun run build       # dist/: ESM + .d.ts, the stylesheet, the Hugo shortcodes, and an IIFE bundle
 ```

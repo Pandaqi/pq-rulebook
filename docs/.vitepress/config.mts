@@ -19,6 +19,7 @@ export default defineConfig({
                     { text: "Sections and references", link: "/guide/sections" },
                     { text: "Tables and images", link: "/guide/tables-images" },
                     { text: "Interactive examples", link: "/guide/examples" },
+                    { text: "Rules aid", link: "/guide/rules-aid" },
                     { text: "Printing", link: "/guide/printing" },
                     { text: "Hugo", link: "/guide/hugo" },
                 ],

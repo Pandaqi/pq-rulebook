@@ -64,6 +64,7 @@ You can also pass one object with parameters into that function to _configure_ i
 * `tables` (object): key-value pairs, where the key is the table's unique ID and the value is its configuration/content. (See below.)
 * `iconClass` (string): class added to all dynamic icons.
 * `icons` (object): key-value pairs identifying tags on the page to replace with icons. (See below.)
+* `rulesAid` (boolean | object): shows a button and panel/overlay for the decision tree(s) placed in the content as `<pq-rules-aid>` or `[data-rules-aid]`. Needs the `/rules-aid` entry (which registers the `@pandaqi/pq-rules-aid` adapter) or a custom `mount`. `false` disables it. The object takes `label`, `hint`, `panelTitle`, `closeLabel`, `autoBind`, `follow` and `mount`. See `RULES-AID.md`.
 
 By default, the system ...
 
@@ -272,6 +273,37 @@ The toolbar offers two print modes. **Print (Browser)** uses the browser's own p
 Configure the printed result with plain CSS: `@page` rules for size, margins and margin boxes (such as `@top-left` and `@bottom-right`), `break-before` / `break-after` / `break-inside` for page breaks, and `string-set` for running headers. The library's default stylesheet already does this for you.
 
 Even so, this is an inexact science and mistakes happen. Always check if it doesn't suddenly move stuff around or makes sections disappear before printing.
+
+## Rules Aid
+
+A rules aid is a decision tree from `@pandaqi/pq-rules-aid` that helps a reader figure out what to do next. `pq-rulebook` can turn any tree host in the content (`<pq-rules-aid>` or `[data-rules-aid]`) into a polished experience:
+
+* an **Open Rules Aid** launch bar at the top of the rules (the same size as a section heading) and a **Rules Aid** button in the toolbar;
+* on wide screens (78em and up), a sticky panel on the right of the rulebook text;
+* on narrow screens, a full-screen overlay with a close button (and `Escape` closes it);
+* the tree is mounted lazily, once, the first time the panel opens.
+
+`@pandaqi/pq-rules-aid` is a regular dependency, but the core entry does not import it. Import `@pandaqi/pq-rulebook/rules-aid` (or `/rules-aid/global` when you link the stylesheet, or use the `pq-rulebook.rules-aid.global.js` browser script) to get the adapter registered with no extra code. With the core entry (or per-page entry selection, as Pandaqi does) pages without a tree pay nothing; the with-aid entries always include the tree engine (~340 KB). Trees marked `data-rulebook-inline` stay in the article and mount at once.
+
+```ts
+import { loadRulebook } from "@pandaqi/pq-rulebook/rules-aid";
+
+loadRulebook({
+    rulesAid: {
+        label: "Open Rules Aid",
+        hint: "Not sure what to do? Follow the decision tree.",
+        panelTitle: "Rules Aid",
+        closeLabel: "Close rules aid"
+    }
+});
+```
+
+```html
+<h2>Gameplay</h2>
+<pq-rules-aid src="/trees/turn.ruletree"></pq-rules-aid>
+```
+
+Link `@pandaqi/pq-rules-aid/style.css` for the tree's own styles. The panel follows the rulebook's `--rb-*` tokens; `--rb-aid-width` and `--rb-aid-tree-height` tune its size. `RULES-AID.md` has the full integration notes and the release/update steps for Pandaqi.
 
 ## A Note On PQ-Games
 

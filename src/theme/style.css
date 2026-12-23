@@ -61,10 +61,12 @@ body
     --rb-main-width: var(--main-width);
     --rb-sidebar-width: var(--sidebar-width);
     --rb-toc-width: 13.5em;
+    --rb-aid-width: 22em;
     --rb-table-icon-size: 2.6em;
     --rb-header-icon-size: 26px;
     --rb-sticky-offset: 3.1em;
     --rb-shadow: 0 1px 2px rgba(34, 17, 0, 0.08), 0 4px 14px rgba(34, 17, 0, 0.06);
+    --rb-aid-on-accent: var(--rb-panel);
 }
 
 .display-mode-light
@@ -88,6 +90,8 @@ body
     --rb-border: rgba(255, 238, 221, 0.16);
     --rb-muted: #b7aa9d;
     --rb-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
+    --rb-aid-header-bg: color-mix(in srgb, var(--rb-accent) 16%, var(--rb-panel));
+    --rb-aid-on-accent: #ffffff;
 }
 
 .display-mode-contrast
@@ -1333,6 +1337,475 @@ p, ul, ol, blockquote, .rulebook-shared-rule, custom
 
 
 /* ==========================================================================
+   7b. RULES AID (optional decision tree panel)
+   ========================================================================== */
+.rulebook-aid-launch
+{
+    margin: 0;
+}
+
+.rulebook-aid-launch[hidden]
+{
+    display: none;
+}
+
+/* The launch bar is shaped like a section heading (the same padding, icon size, type and radius), so
+   it slots into the top of the rules as their first row. The tinted fill, accent ring and different
+   text set it apart from the real headings. */
+.rulebook-aid-launch-button
+{
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    width: 100%;
+    margin: 0;
+    padding: 0.5em 0.65em;
+    border: 0;
+    border-radius: var(--rb-radius);
+    background-color: var(--rb-aid-header-bg, var(--rb-accent-soft));
+    box-shadow: inset 0 0 0 2px var(--rb-accent);
+    color: var(--rb-ink);
+    font-family: var(--header-font);
+    font-size: 1em;
+    font-weight: 900;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rulebook-aid-launch-button:hover
+{
+    background-color: var(--rb-accent);
+    color: var(--rb-aid-on-accent);
+}
+
+.rulebook-aid-launch-button:focus-visible
+{
+    outline: 2px solid var(--rb-accent);
+    outline-offset: 2px;
+}
+
+.rulebook-aid-launch-icon
+{
+    flex: 0 0 auto;
+    width: var(--rb-header-icon-size, 26px);
+    height: var(--rb-header-icon-size, 26px);
+    color: var(--rb-accent);
+}
+
+.rulebook-aid-launch-button:hover .rulebook-aid-launch-icon
+{
+    color: inherit;
+}
+
+.rulebook-aid-launch-text
+{
+    display: flex;
+    align-items: baseline;
+    gap: 0.65em;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.rulebook-aid-launch-label
+{
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 1.18em;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.rulebook-aid-launch-hint
+{
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--body-font);
+    font-size: 0.76em;
+    font-weight: 500;
+    color: var(--rb-muted);
+    text-align: right;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.rulebook-aid-launch-button:hover .rulebook-aid-launch-hint
+{
+    color: inherit;
+    opacity: 0.9;
+}
+
+@media all and (max-width: 35em)
+{
+    .rulebook-aid-launch-hint
+    {
+        display: none;
+    }
+}
+
+.rulebook-toolbar button.rulebook-aid-toolbar-button[aria-expanded="true"]
+{
+    background: var(--rb-accent);
+    color: var(--rb-aid-on-accent);
+}
+
+.rulebook-toolbar button.rulebook-aid-toolbar-button[aria-expanded="true"]:hover
+{
+    background: var(--rb-accent);
+    filter: brightness(1.08);
+}
+
+.display-mode-contrast .rulebook-toolbar button.rulebook-aid-toolbar-button[aria-expanded="true"],
+.display-mode-contrast .rulebook-toolbar button.rulebook-aid-toolbar-button[aria-expanded="true"]:hover
+{
+    background: #ffd400;
+    color: #000000;
+}
+
+.rulebook-aid[hidden]
+{
+    display: none !important;
+}
+
+.rulebook-aid
+{
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background-color: var(--rb-panel);
+    border: 1px solid var(--rb-border);
+    border-radius: var(--rb-radius);
+    box-shadow: var(--rb-shadow);
+    overflow: hidden;
+}
+
+.rulebook-aid-header
+{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75em;
+    padding: 0.7em 0.85em 0.65em;
+    border-bottom: 1px solid var(--rb-border);
+    background-color: var(--rb-aid-header-bg, var(--rb-accent-soft));
+}
+
+.rulebook-aid-heading
+{
+    min-width: 0;
+}
+
+.rulebook-aid-title
+{
+    margin: 0;
+    font-family: var(--header-font);
+    font-size: 1.05em;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: start;
+    color: var(--rb-ink);
+}
+
+.rulebook-aid-hint
+{
+    margin: 0.2em 0 0;
+    font-size: 0.72em;
+    line-height: 1.35;
+    color: var(--rb-muted);
+}
+
+.rulebook-aid-close
+{
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1em;
+    height: 2.1em;
+    padding: 0;
+    border: 1px solid var(--rb-border);
+    border-radius: 999px;
+    background-color: var(--rb-panel);
+    color: var(--rb-ink);
+    font-family: var(--body-font);
+    font-size: 1.05em;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rulebook-aid-close:hover
+{
+    background-color: var(--rb-accent);
+    border-color: var(--rb-accent);
+    color: var(--rb-aid-on-accent);
+}
+
+.rulebook-aid-close:focus-visible
+{
+    outline: 3px solid var(--rb-accent);
+    outline-offset: 2px;
+}
+
+.rulebook-aid-body
+{
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+    min-height: 0;
+    padding: 0.75em;
+    overflow: auto;
+    flex: 1 1 auto;
+}
+
+/* No `display` here: a mounted tree host has its own `.pq-tree--host` flex layout, which is what
+   keeps the canvas, toolbar and walk bar inside the fixed tree height. */
+.rulebook-aid-body > pq-rules-aid,
+.rulebook-aid-body > [data-rules-aid]
+{
+    width: 100%;
+    min-width: 0;
+    --pq-tree-height: var(--rb-aid-tree-height, 60vh);
+}
+
+@media all and (min-width: 78em)
+{
+    .rulebook-shell[data-rules-aid="open"] .rulebook-layout
+    {
+        grid-template-columns: var(--rb-toc-width) minmax(0, 1fr) var(--rb-aid-width);
+        max-width: calc(var(--max-content-width) + var(--rb-toc-width) + var(--rb-aid-width) + 4.5em);
+    }
+
+    .rulebook-shell[data-rules-aid="open"][data-toc="right"] .rulebook-layout
+    {
+        grid-template-columns: minmax(0, 1fr) var(--rb-toc-width) var(--rb-aid-width);
+    }
+
+    .rulebook-shell[data-rules-aid="open"][data-toc="right"] .rulebook-aid
+    {
+        order: 3;
+    }
+
+    .rulebook-shell[data-rules-aid="open"][data-toc="none"] .rulebook-layout
+    {
+        grid-template-columns: minmax(0, 1fr) var(--rb-aid-width);
+        max-width: calc(var(--max-content-width) + var(--rb-aid-width) + 3.5em);
+    }
+
+    .rulebook-aid
+    {
+        position: sticky;
+        top: calc(var(--rb-sticky-offset) + 0.75em);
+        align-self: start;
+        max-height: calc(100vh - var(--rb-sticky-offset) - 1.5em);
+    }
+
+    .rulebook-aid-body > pq-rules-aid,
+    .rulebook-aid-body > [data-rules-aid]
+    {
+        --pq-tree-height: var(--rb-aid-tree-height, min(62vh, 42em));
+    }
+
+    /* The side column is 22em wide, so the tree toolbar uses the library's compact (phone) layout
+       here: icon buttons on one row and the play button on its own full-width row. Without this the
+       desktop toolbar wraps into three ragged rows. */
+    .rulebook-aid-body .pq-toolbar
+    {
+        gap: 0.25rem;
+    }
+
+    .rulebook-aid-body .pq-toolbar button
+    {
+        min-width: 2.1rem;
+        padding-inline: 0.35rem;
+    }
+
+    .rulebook-aid-body .pq-toolbar-group
+    {
+        gap: 0;
+        padding-inline: 0.1rem;
+    }
+
+    .rulebook-aid-body .pq-toolbar-group--view .pq-control-label
+    {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .rulebook-aid-body .pq-toolbar-group--walk
+    {
+        flex: 1 1 100%;
+    }
+
+    .rulebook-aid-body .pq-toolbar-group--walk button
+    {
+        width: 100%;
+    }
+
+    /* The walk bar brings its own "Exit walk" button; a second one only takes a row. */
+    .rulebook-aid-body .pq-tree[data-mode="walk"] .pq-toolbar-group--walk
+    {
+        display: none;
+    }
+}
+
+@media all and (max-width: 77.99em)
+{
+    .rulebook-aid
+    {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background-color: var(--rb-bg);
+    }
+
+    .rulebook-aid-header
+    {
+        align-items: center;
+        padding: 0.85em 1em;
+    }
+
+    .rulebook-aid-title
+    {
+        font-size: 1.15em;
+    }
+
+    .rulebook-aid-close
+    {
+        width: 2.75em;
+        height: 2.75em;
+        font-size: 1.05em;
+    }
+
+    .rulebook-aid-body
+    {
+        padding: 0.85em 0.85em 1em;
+        overflow-y: auto;
+    }
+
+    .rulebook-aid-body > pq-rules-aid,
+    .rulebook-aid-body > [data-rules-aid]
+    {
+        --pq-tree-height: var(--rb-aid-tree-height, calc(100vh - 7.5em));
+        flex: 1 1 auto;
+    }
+}
+
+body.rulebook-aid-locked
+{
+    overflow: hidden;
+}
+
+/* The rulebook's global heading rule centers every h1-h6; inside the tree UI (detail card, walk bar,
+   search and settings headers) headings are part of left-aligned text. Empty states keep centering. */
+.rulebook-aid-body .pq-tree :is(h1, h2, h3, h4, h5, h6)
+{
+    text-align: start;
+}
+
+.rulebook-aid-body .pq-empty-state h2
+{
+    text-align: center;
+}
+
+/* Inside the panel the tree follows the rulebook's own display mode. Page-wide light/dark switches
+   do not know about these body classes, so the tree would stay light on a dark panel. */
+.display-mode-dark .rulebook-aid-body .pq-tree
+{
+    --pq-tree-surface: var(--rb-bg);
+    --pq-tree-surface-2: #34322f;
+    --pq-tree-ink: #fcf6e0;
+    --pq-tree-muted: #b7aa9d;
+    --pq-tree-inverse: #2b2a28;
+    --pq-tree-accent: #9db4dc;
+    --pq-tree-accent-strong: #c7d6f3;
+    --pq-tree-accent-soft: #35405a;
+    --pq-tree-on-accent: #1b1b1b;
+    --pq-tree-success: #8fd19e;
+    --pq-tree-warning: #f0c36d;
+    --pq-tree-danger: #f0908f;
+    --pq-tree-focus: #ffd166;
+    --pq-tree-node-bg: #34322f;
+    --pq-tree-node-border: rgba(255, 238, 221, 0.28);
+    --pq-tree-node-border-strong: #b7aa9d;
+    --pq-tree-node-shadow: none;
+    --pq-tree-decision-bg: #45392a;
+    --pq-tree-decision-border: #d9a94b;
+    --pq-tree-end-bg: #293a2e;
+    --pq-tree-end-border: #8fd19e;
+    --pq-tree-media-bg: #3d3a36;
+    --pq-tree-edge: #a39482;
+    --pq-tree-edge-muted: #7a6f63;
+    --pq-tree-label-bg: #2b2a28;
+    --pq-tree-label-border: #5c544a;
+    --pq-tree-group-bg: #34322f;
+    --pq-tree-group-border: #5c544a;
+    --pq-tree-group-ink: #b7aa9d;
+    --pq-tree-toolbar-bg: #2b2a28;
+    --pq-tree-toolbar-ink: #fcf6e0;
+    --pq-tree-button-bg: #3a3835;
+    --pq-tree-button-hover: #474441;
+    --pq-tree-panel-bg: #34322f;
+    --pq-tree-panel-border: #5c544a;
+    --pq-tree-panel-ink: #fcf6e0;
+}
+
+.display-mode-contrast .rulebook-aid-body .pq-tree
+{
+    --pq-tree-surface: #000000;
+    --pq-tree-surface-2: #000000;
+    --pq-tree-ink: #ffffff;
+    --pq-tree-muted: #e6e6e6;
+    --pq-tree-inverse: #000000;
+    --pq-tree-accent: #ffd400;
+    --pq-tree-accent-strong: #ffd400;
+    --pq-tree-accent-soft: #332b00;
+    --pq-tree-on-accent: #000000;
+    --pq-tree-success: #ffd400;
+    --pq-tree-warning: #ffd400;
+    --pq-tree-danger: #ffd400;
+    --pq-tree-focus: #ffd400;
+    --pq-tree-node-bg: #000000;
+    --pq-tree-node-border: #ffffff;
+    --pq-tree-node-border-strong: #ffffff;
+    --pq-tree-node-shadow: none;
+    --pq-tree-decision-bg: #000000;
+    --pq-tree-decision-border: #ffd400;
+    --pq-tree-end-bg: #000000;
+    --pq-tree-end-border: #ffd400;
+    --pq-tree-media-bg: #000000;
+    --pq-tree-edge: #ffffff;
+    --pq-tree-edge-muted: #ffffff;
+    --pq-tree-label-bg: #000000;
+    --pq-tree-label-border: #ffffff;
+    --pq-tree-group-bg: #000000;
+    --pq-tree-group-border: #ffffff;
+    --pq-tree-group-ink: #ffffff;
+    --pq-tree-toolbar-bg: #000000;
+    --pq-tree-toolbar-ink: #ffffff;
+    --pq-tree-button-bg: #000000;
+    --pq-tree-button-hover: #333333;
+    --pq-tree-panel-bg: #000000;
+    --pq-tree-panel-border: #ffffff;
+    --pq-tree-panel-ink: #ffffff;
+}
+
+/* ==========================================================================
    8. RESPONSIVENESS
    ========================================================================== */
 
@@ -1483,6 +1956,16 @@ p, ul, ol, blockquote, .rulebook-shared-rule, custom
 /* ==========================================================================
    9. PRINTING
    ========================================================================== */
+
+@media print
+{
+    .rulebook-aid,
+    .rulebook-aid-launch
+    {
+        display: none !important;
+    }
+}
+
 
 /* Page rules are read by @pandaqi/pq-webprint. The running header combines the rulebook title with the
    current section: both are fed by string-set below and evaluated per page. The section header appears

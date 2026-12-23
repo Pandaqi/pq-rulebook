@@ -3,6 +3,8 @@ import { createRulebookExampleHTML, InteractiveExampleParams, makeExamplesIntera
 import { createRulebookIconHTML, IconSheetParams } from "./icons";
 import { DEFAULT_RULEBOOK_TITLE, getRulebookMainURL, pickAccent, resolveRulebookTitle } from "./meta";
 import { parseInput } from "./parser/parser";
+import { setupRulebookRulesAid } from "./rules-aid/ui";
+import type { RulesAidOptions } from "./rules-aid/types";
 import { createRootSection, ensureUniqueHeadingIDs, findSectionByID, findSections, flattenSections, getSectionAsFlatHTML, getSectionNodes, makeSectionInteractiveRecursively, RulebookSection } from "./sections";
 import { createRulebookTableHTML, foldAllTables, makeTablesInteractive, RulebookTableParams, toggleTablesExpanded } from "./tables";
 import { addCustomRulebookStyles, addDefaultRulebookStyles } from "./theme/apply-styles";
@@ -51,6 +53,11 @@ export interface RulebookParams
     icons?: Record<string,IconSheetParams>,
     hideHeaderIconsCustom?: boolean, // doesn't add icons to headers if they match the custom `icons`
 
+    // rules aid: a decision tree placed in the content as <pq-rules-aid> or [data-rules-aid].
+    // Needs a mounter (the `/rules-aid` entry registers one) and becomes a button + side panel/overlay.
+    // false disables it and leaves the tree hosts where they are.
+    rulesAid?: boolean | RulesAidOptions,
+
     onReady?: (api:RulebookAPI) => void,
 
     // dynamic stuff used by system (hence underscore before)
@@ -66,6 +73,7 @@ export interface RulebookParams
     _tracker?: RulebookScrollTracker
     _api?: RulebookAPI
     _printing?: boolean
+    _rulesAidDestroy?: () => void
     _fontScale?: number
     _displayMode?: "light"|"dark"|"contrast"
     _printMargins?: "compact"|"normal"|"roomy"
@@ -268,6 +276,8 @@ const createRulebookAPI = (params:RulebookParams, node:HTMLElement, shell:HTMLEl
         destroy: () =>
         {
             params._tracker?.destroy();
+            params._rulesAidDestroy?.();
+            params._rulesAidDestroy = undefined;
             toc?.destroy();
             unregisterRulebookAPI(api);
             shell.remove();
@@ -294,6 +304,8 @@ export const resetRulebook = (params:RulebookParams, node:HTMLElement) =>
 
     params._tracker?.destroy();
     params._toc?.destroy();
+    params._rulesAidDestroy?.();
+    params._rulesAidDestroy = undefined;
     if(params._api) { unregisterRulebookAPI(params._api); }
 
     // Replace only the rulebook node (and the wrapper built around it). The old code wiped
@@ -363,6 +375,7 @@ const buildRulebook = (params:RulebookParams, node:HTMLElement) =>
     params._built = true;
     params._rulebook = node;
     params._api = registerRulebookAPI(createRulebookAPI(params, node, shell, toolbar, params._toc));
+    params._rulesAidDestroy = setupRulebookRulesAid(params, params._api) ?? undefined;
 }
 
 export const loadRulebookCallback = (params:RulebookParams) =>

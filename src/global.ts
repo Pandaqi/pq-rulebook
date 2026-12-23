@@ -13,4 +13,6 @@ export * from "./toc";
 export * from "./toolbar";
 export * from "./examples";
 export * from "./parser/parser";
+export * from "./rules-aid/ui";
+export * from "./rules-aid/types";
 export * from "./theme/apply-styles";
