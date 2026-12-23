@@ -1,6 +1,6 @@
 import type { RulebookParams } from "../rulebook";
-import { InteractiveExampleSimulator, InteractiveExampleSimulatorParams } from "./interactiveExampleSimulator";
-import { OutputBuilder } from "./outputBuilder";
+import { InteractiveExampleSimulator, InteractiveExampleSimulatorParams } from "./interactive-example-simulator";
+import { OutputBuilder } from "./output-builder";
 import { RulebookSettings, SettingConfig } from "./settings";
 
 export interface InteractiveExampleParams

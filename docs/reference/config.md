@@ -52,7 +52,6 @@ Print deliberately uses its own colours and type size. Override those with an `@
 | Key | Type | |
 | --- | --- | --- |
 | `toolbar` | `boolean` | Show the toolbar. Default `true`. |
-| `pagedScriptURL` | `string` | Where "Print (Advanced)" loads Paged.js from. Default `/lib/paged.polyfill.js`. |
 
 ## Icons
 

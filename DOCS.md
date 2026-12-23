@@ -267,15 +267,11 @@ The icons for sections can be one of 8 predefined types (that occur in almost ev
 
 ## A Note On Printing
 
-To make the printed version look much better and more consistent, you can use _Paged.js_. Simply [include its JS file](https://github.com/pagedjs/pagedjs) on the page _after_ your own code that creates the rulebook.
+The toolbar offers two print modes. **Print (Browser)** uses the browser's own print dialog. **Print (Advanced)** paginates the rulebook first with the built-in [pq-webprint](https://github.com/Pandaqi/pq-webprint) engine (bundled, so nothing extra is loaded): this gives you page numbers, margin headings (game title and current section), consistent A4 pages and margins, and keeps headings with their text across page breaks. The print source is generated on the fly, so the interactive page on screen stays untouched.
 
-If you **print** and it notices Paged exists, it will transform it and use that instead. This gives you page numbers, margin headings, a more consistent layout, etcetera.
-
-If not included, it will simply print using default browser functionality. This will likely look fine, but it can do some odd things and misses some features.
+Configure the printed result with plain CSS: `@page` rules for size, margins and margin boxes (such as `@top-left` and `@bottom-right`), `break-before` / `break-after` / `break-inside` for page breaks, and `string-set` for running headers. The library's default stylesheet already does this for you.
 
 Even so, this is an inexact science and mistakes happen. Always check if it doesn't suddenly move stuff around or makes sections disappear before printing.
-
-I didn't include _Paged.js_ by default because it bloated the file size _and_ it refused to work for me that way. @TODO: This might change in the future if the framework updates/I figure it out.
 
 ## A Note On PQ-Games
 

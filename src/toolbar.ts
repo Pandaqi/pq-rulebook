@@ -1,3 +1,4 @@
+import { printPaged } from "@pandaqi/pq-webprint/paginate";
 import { type RulebookParams } from "./rulebook";
 import { DEFAULT_SECTION_CONTENT_CLASS, DEFAULT_SECTION_HEADER_CLASS, getAllSections, getSectionAsFlatHTML, RulebookSection, unfoldAllSectionsAbove } from "./sections";
 import { toggleTablesExpanded } from "./tables";
@@ -6,138 +7,6 @@ import { cloneRulebookTOCForPrint, setTOCEnabled, setTOCInPrint } from "./toc";
 export const isLocalFile = () =>
 {
     return window.location.protocol == "file:";
-}
-
-const DEFAULT_PAGED_SCRIPT_URL = "/lib/paged.polyfill.js";
-const PAGED_TIMEOUT_MS = 60000;
-
-// paged.js is a big polyfill that only the advanced print path uses, so it is not part of the page at all
-// until somebody actually presses that button. `PagedConfig.auto = false` must be in place *before* the
-// script runs, otherwise paged.js starts paginating the rulebook the moment it loads.
-let pagedLoader:Promise<any>|null = null;
-export const loadPagedJS = (scriptURL?:string) : Promise<any> =>
-{
-    const alreadyThere = (window as any).Paged;
-    if(alreadyThere?.Previewer) { return Promise.resolve(alreadyThere); }
-    if(pagedLoader) { return pagedLoader; }
-
-    const url = scriptURL || DEFAULT_PAGED_SCRIPT_URL;
-
-    // keep whatever the page already configured (a logging hook, settings, ...) but never let it auto-run
-    const existing = (window as any).PagedConfig ?? {};
-    (window as any).PagedConfig = Object.assign({}, existing, { auto: false });
-
-    pagedLoader = new Promise((resolve, reject) =>
-    {
-        const script = document.createElement("script");
-        script.src = url;
-        script.onload = () =>
-        {
-            const paged = (window as any).Paged;
-            if(paged?.Previewer) { resolve(paged); return; }
-            pagedLoader = null;
-            reject(new Error(`script loaded but ${url} exposes no Paged.Previewer`));
-        };
-        script.onerror = () => { pagedLoader = null; reject(new Error(`could not load ${url}`)); };
-        document.head.appendChild(script);
-    });
-
-    return pagedLoader;
-}
-
-// A backgrounded tab stops firing animation frames. Printing from one used to hang forever at this
-// point, so fall back to a timer instead of waiting for a frame that will never arrive.
-const nextFrame = () => new Promise<void>((resolve) =>
-{
-    let done = false;
-    const finish = () => { if(done) { return; } done = true; resolve(); };
-    window.requestAnimationFrame(finish);
-    window.setTimeout(finish, 100);
-});
-
-const withTimeout = <T>(promise:Promise<T>, ms:number, message:string) : Promise<T> =>
-{
-    return new Promise<T>((resolve, reject) =>
-    {
-        const timer = window.setTimeout(() => reject(new Error(message)), ms);
-        promise.then((value) => { window.clearTimeout(timer); resolve(value); },
-            (error) => { window.clearTimeout(timer); reject(error); });
-    });
-}
-
-// Browsers stop firing requestAnimationFrame in hidden tabs, and paged.js paginates through it. A
-// background print then waits forever (or until the timeout). Message-channel tasks keep running while
-// hidden, so use them as frames until the preview is torn down.
-const installHiddenTabFrameFallback = () : (() => void) =>
-{
-    const nativeRequest = window.requestAnimationFrame;
-    const nativeCancel = window.cancelAnimationFrame;
-    const queue = new Map<number, FrameRequestCallback>();
-    const nativeIDs = new Map<number, number>();
-    const channel = new MessageChannel();
-    let nextID = 1;
-    let scheduled = false;
-
-    const flush = () =>
-    {
-        scheduled = false;
-        const callbacks = Array.from(queue.values());
-        queue.clear();
-        const time = performance.now();
-        for(const callback of callbacks) { callback(time); }
-    };
-    channel.port1.onmessage = flush;
-
-    window.requestAnimationFrame = (callback) =>
-    {
-        const id = nextID++;
-        if(document.visibilityState === "visible")
-        {
-            nativeIDs.set(id, nativeRequest.call(window, (time) => { nativeIDs.delete(id); callback(time); }));
-            return id;
-        }
-
-        queue.set(id, callback);
-        if(!scheduled) { scheduled = true; channel.port2.postMessage(0); }
-        return id;
-    };
-
-    window.cancelAnimationFrame = (id) =>
-    {
-        const nativeID = nativeIDs.get(id);
-        if(nativeID !== undefined) { nativeCancel.call(window, nativeID); nativeIDs.delete(id); }
-        queue.delete(id);
-    };
-
-    return () =>
-    {
-        window.requestAnimationFrame = nativeRequest;
-        window.cancelAnimationFrame = nativeCancel;
-        channel.port1.close();
-        channel.port2.close();
-    };
-}
-
-const waitForFonts = async () =>
-{
-    const fonts = (document as any).fonts;
-    if(!fonts?.ready) { return; }
-    // a font that never resolves must not block printing
-    await Promise.race([fonts.ready, new Promise((resolve) => setTimeout(resolve, 2000))]);
-}
-
-const waitForImages = async (root:ParentNode) =>
-{
-    const images = Array.from(root.querySelectorAll("img")) as HTMLImageElement[];
-    await Promise.all(images.map((image) =>
-    {
-        if(image.complete) { return Promise.resolve(); }
-        return new Promise<void>((resolve) =>
-        {
-            image.addEventListener("load", () => resolve(), { once: true });
-            image.addEventListener("error", () => resolve(), { once: true });
-        });
-    }));
 }
 
 export const toggleSectionFold = (node:HTMLElement, folded = true) =>
@@ -315,44 +184,12 @@ export const printBrowserRulebook = (params:RulebookParams, node:HTMLElement) =>
     window.print();
 }
 
-const collectInlineCSS = () : string =>
-{
-    // Everything is collected in document order. The rulebook's own stylesheet may be a <style> or a
-    // <link>, and a custom stylesheet has to stay after it: paged.js inserts the default print rules at
-    // the end, so equal-specificity print rules from a custom sheet would otherwise lose.
-    // Cross-origin sheets without CORS cannot be read; those still apply to the live page, but may lose
-    // to the default print rules.
-    const selector = "style, link[rel=\"stylesheet\"][data-rulebook-custom], link[rel=\"stylesheet\"][data-rulebook-default-styles]";
-    const parts:string[] = [];
-    for(const node of Array.from(document.querySelectorAll(selector)))
-    {
-        if(node instanceof HTMLLinkElement)
-        {
-            if(!node.sheet) { continue; }
-            try
-            {
-                for(const rule of Array.from(node.sheet.cssRules)) { parts.push(rule.cssText); }
-            }
-            catch
-            {
-                // the browser will not expose rules for a cross-origin sheet without CORS
-            }
-            continue;
-        }
-
-        const style = node as HTMLStyleElement;
-        if(style.hasAttribute("data-pagedjs-inserted-styles")) { continue; }
-        if(!style.textContent) { continue; }
-        parts.push(style.textContent);
-    }
-
-    return parts.join("\n\n");
-}
-
 const buildPrintSource = (params:RulebookParams) : HTMLElement =>
 {
     const source = document.createElement("div");
     source.className = "rulebook-print-source";
+    // Read by the print stylesheet's string-set for the running header.
+    source.dataset.rulebookTitle = (params.title ?? "").trim();
 
     const title = params._titleNode?.cloneNode(true) as HTMLElement | null;
     if(title && params.showTitle !== false) { source.appendChild(title); }
@@ -367,44 +204,7 @@ const buildPrintSource = (params:RulebookParams) : HTMLElement =>
     return source;
 }
 
-const PRINT_PREVIEW_CSS = `
-/* paged.js copies the ancestors of everything it splits across a page, including <html>/<body> clones.
-   A page stylesheet that makes those 100% tall then fits only one block per page. */
-.rulebook-paged-output html, .rulebook-paged-output body { height: auto !important; min-height: 0 !important; }
-
-/* while the paged preview is up, the live rulebook is not what will be printed */
-body.rulebook-paged-print .rulebook-shell { display: none !important; }
-
-@media print {
-    body.rulebook-paged-print .rulebook-image-overlay { display: none !important; }
-}
-`;
-
 const describeError = (error:any) => String(error?.message ?? error ?? "unknown error");
-
-// Reading the section per generated page is more dependable than paged.js' named strings: on page one of
-// a section it shows that section, and pages that continue a section keep the previous title.
-const applyRunningHeaders = (root:HTMLElement, title:string) =>
-{
-    let currentSection = "";
-    const pages = Array.from(root.querySelectorAll(".pagedjs_page")) as HTMLElement[];
-    for(const page of pages)
-    {
-        // a comma list instead of :is(), which old Safari cannot parse in querySelector (it throws)
-        const heading = page.querySelector([
-            ".rulebook-section-header h1, .rulebook-section-header h2, .rulebook-section-header h3,",
-            ".rulebook-section-header h4, .rulebook-section-header h5, .rulebook-section-header h6"
-        ].join(" "));
-        const headingText = heading?.textContent?.replace(/\s+/g, " ").trim();
-        if(headingText) { currentSection = headingText; }
-
-        const box = page.querySelector(".pagedjs_margin-top-left .pagedjs_margin-content") as HTMLElement | null;
-        if(!box) { continue; }
-
-        const parts = [title, currentSection].filter((part) => (part ?? "").length > 0);
-        box.textContent = parts.join("  ›  ");
-    }
-}
 
 export const printAdvancedRulebook = async (params:RulebookParams, node:HTMLElement) : Promise<boolean> =>
 {
@@ -412,101 +212,28 @@ export const printAdvancedRulebook = async (params:RulebookParams, node:HTMLElem
     if(!params._sectionRoot) { return false; }
     params._printing = true;
 
-    const headStylesBefore = new Set(Array.from(document.head.querySelectorAll("style")));
-    let renderRoot:HTMLElement | null = null;
-    let printStyle:HTMLStyleElement | null = null;
-    let pagedPreviewer:any = null;
-    let pagedPages:any[] = [];
-    let restoreFrames = () => {};
-    let restored = false;
-
-    const restore = () =>
-    {
-        if(restored) { return; }
-        restored = true;
-        params._printing = false;
-        window.removeEventListener("afterprint", restore);
-
-        // paged.js puts a ResizeObserver on every page it made and never disconnects them when the
-        // preview is thrown away. Resizing the window afterwards then throws inside paged.js, so tear
-        // the pages down first and only then remove their container.
-        for(const page of pagedPages)
-        {
-            try { page.destroy?.(); } catch(error) { /* teardown only */ }
-        }
-        pagedPages = [];
-        try { pagedPreviewer?.polisher?.destroy?.(); } catch(error) { /* teardown only */ }
-        pagedPreviewer = null;
-        restoreFrames();
-        restoreFrames = () => {};
-
-        document.body.classList.remove("rulebook-paged-print");
-        printStyle?.remove();
-        renderRoot?.remove();
-
-        // paged.js adds its scaffolding and generated rules to <head> without marking all of them,
-        // so hand back exactly the set of styles that existed before the preview
-        for(const style of Array.from(document.head.querySelectorAll("style")))
-        {
-            if(!headStylesBefore.has(style)) { style.remove(); }
-        }
-    }
-
     try
     {
         showToast(params, "Preparing the advanced print preview…");
 
-        // gather the styles before paged.js adds its own, so the paginator sees the real page rules
-        const css = collectInlineCSS();
-        const paged = await loadPagedJS(params.pagedScriptURL);
-        if(!paged?.Previewer) { throw new Error("Paged.js exposes no Previewer."); }
-
-        await waitForFonts();
-
         const source = buildPrintSource(params);
-        renderRoot = document.createElement("div");
-        renderRoot.className = "rulebook-paged-output";
-        renderRoot.appendChild(source); // paged.js needs the content it paginates inside the document
-        document.body.appendChild(renderRoot);
-
-        printStyle = document.createElement("style");
-        printStyle.textContent = PRINT_PREVIEW_CSS;
-        document.head.appendChild(printStyle);
-        document.body.classList.add("rulebook-paged-print");
-
-        await waitForImages(source);
-
-        // Passing `[]` here used to hand paged.js no stylesheets at all, so it never saw the @page rules
-        // (page size, margins, running headers, page numbers) and paginated with its own letter default.
-        // A CSS string object keeps the live page's styles in place while paged.js parses them.
-        const stylesheets = [{ [window.location.href]: css + "\n\n" + PRINT_PREVIEW_CSS }];
-
-        restoreFrames = installHiddenTabFrameFallback();
-        const previewer = new paged.Previewer();
-        pagedPreviewer = previewer;
-        const flow = await withTimeout(previewer.preview(source, stylesheets, renderRoot), PAGED_TIMEOUT_MS,
-            "Paged.js did not finish paginating in time.");
-        pagedPages = (flow as any)?.pages ?? [];
-
-        // one paint before measuring, another before printing: paged.js resolves before the browser has
-        // laid the generated pages out, which is why printing straight away produced empty paper
-        await nextFrame();
-        await nextFrame();
-
-        const pageCount = renderRoot.querySelectorAll(".pagedjs_page").length;
-        if(pageCount <= 0) { throw new Error("Paged.js generated zero pages."); }
-
-        applyRunningHeaders(renderRoot, (params.title ?? "").trim());
-
-        source.remove();
-        window.addEventListener("afterprint", restore, { once: true });
-
-        window.print();
+        // pq-webprint collects the page's stylesheets (including @page rules and string-set), waits for
+        // fonts and images, paginates synchronously (works in hidden tabs), prints and cleans up. Isolation
+        // "both" hides the live rulebook on screen while the preview exists and in print.
+        await printPaged({
+            content: source,
+            isolate: "both",
+            onReady: (paged) =>
+            {
+                if(paged.pageCount <= 0) { throw new Error("Paginated output had zero pages."); }
+            },
+            onAfterPrint: () => { params._printing = false; },
+        });
         return true;
     }
     catch(error)
     {
-        restore();
+        params._printing = false;
         console.error("[Rulebook] Advanced print failed", error);
         showToast(params, "Advanced print failed: " + describeError(error), true);
         return false;

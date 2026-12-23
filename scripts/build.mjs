@@ -8,8 +8,7 @@
  *   1. wipe `dist`
  *   2. compile `src/**\/*.ts` to `dist/` as ESM + `.d.ts` (one file per module, so deep imports work)
  *   3. copy what TypeScript cannot compile: the vendored `marked` build, the hand-written stylesheet
- *      (the site links it, everything else uses the copy embedded in index.ts), the paged.js polyfill
- *      the print button fetches, and the Hugo shortcodes
+ *      (the site links it, everything else uses the copy embedded in index.ts), and the Hugo shortcodes
  *   4. point every relative import in the compiled files at its real file, so `dist` is valid ES
  *      modules for a plain module loader as well as for a bundler
  *   5. bundle `dist/index.js` once more as an IIFE, for a page that just wants a <script> tag; that
@@ -75,7 +74,7 @@ const fixEsmExtensions = (dir) =>
             // a commented-out import must stay a comment
             if(source.slice(source.lastIndexOf("\n", offset) + 1, offset).includes("//")) { return match; }
 
-            // `./marked.esm.js`: already a real file, extension included
+            // `./marked-esm.js`: already a real file, extension included
             if(/\.(m?js|cjs|css|json|svg|png|webp|woff2?)$/i.test(specifier)) { return match; }
 
             if(known.has(posix.join(fromDir, specifier))) { return match; }

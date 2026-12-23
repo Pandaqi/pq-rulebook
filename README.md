@@ -59,8 +59,8 @@ I made this framework purely because I wanted my rulebooks to be _interactive_, 
 ```
 bun install
 bun run typecheck   # tsc, no emit
-bun run gen:style   # regenerate src/theme/style.generated.ts from src/theme/style.css
-bun run build       # dist/: ESM + .d.ts, the stylesheet, paged.js, the Hugo shortcodes, and an IIFE bundle
+bun run gen:style   # regenerate src/theme/style-generated.ts from src/theme/style.css
+bun run build       # dist/: ESM + .d.ts, the stylesheet, the Hugo shortcodes, and an IIFE bundle
 ```
 
 [A GitHub Actions workflow](.github/workflows/release.yml) publishes a release: run **Release** in the Actions tab, pick a version bump, and it tags the commit, publishes `@pandaqi/pq-rulebook` to npm and creates a GitHub release with the browser bundle attached. It needs one repository secret, `NPM_TOKEN`.

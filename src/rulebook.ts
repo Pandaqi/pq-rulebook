@@ -1,11 +1,11 @@
 import { RulebookAPI, registerRulebookAPI, RULEBOOK_API_VERSION, unregisterRulebookAPI } from "./api";
-import { createRulebookExampleHTML, InteractiveExampleParams, makeExamplesInteractive } from "./examples/interactiveExample";
+import { createRulebookExampleHTML, InteractiveExampleParams, makeExamplesInteractive } from "./examples/interactive-example";
 import { createRulebookIconHTML, IconSheetParams } from "./icons";
 import { DEFAULT_RULEBOOK_TITLE, getRulebookMainURL, pickAccent, resolveRulebookTitle } from "./meta";
 import { parseInput } from "./parser/parser";
 import { createRootSection, ensureUniqueHeadingIDs, findSectionByID, findSections, flattenSections, getSectionAsFlatHTML, getSectionNodes, makeSectionInteractiveRecursively, RulebookSection } from "./sections";
 import { createRulebookTableHTML, foldAllTables, makeTablesInteractive, RulebookTableParams, toggleTablesExpanded } from "./tables";
-import { addCustomRulebookStyles, addDefaultRulebookStyles } from "./theme/applyStyles";
+import { addCustomRulebookStyles, addDefaultRulebookStyles } from "./theme/apply-styles";
 import { createRulebookScrollTracker, createRulebookTOC, RulebookScrollTracker, RulebookTOC, setTOCInPrint } from "./toc";
 import { createProgressBar, createToolbar, foldAll, makeImagesClickable, makeInternalAnchorsWork, printAdvancedRulebook, printBrowserRulebook, unfoldAll } from "./toolbar";
 
@@ -41,7 +41,6 @@ export interface RulebookParams
 
     // chrome
     toolbar?: boolean, // default true
-    pagedScriptURL?: string, // default /lib/paged.polyfill.js
 
     // special elements (examples, rules tables, etc)
     exampleClass?: string,
@@ -209,7 +208,7 @@ const updateTitleBlock = (params:RulebookParams) =>
 
 const applyTheme = (params:RulebookParams) =>
 {
-    // On <body>, so the paged print copy (which is not inside the shell) inherits it too. The default
+    // On <body>, so the paginated print copy (which is not inside the shell) inherits it too. The default
     // value is declared on body as well, so the per-rulebook value has to be set on the same element.
     const root = document.body;
     const explicitAccent = params.accent?.trim();
@@ -396,8 +395,7 @@ export const loadRulebookCallback = (params:RulebookParams) =>
 
 export const loadRulebook = (params:RulebookParams = {}) =>
 {
-    // paged.js is not loaded here at all: only the "Print (Advanced)" button needs it, and it pulls the
-    // script in on click (see `loadPagedJS` in toolbar.ts)
+    // Advanced printing is handled on click by @pandaqi/pq-webprint, bundled with the library.
     onWindowLoad(() => 
     {
         try { loadRulebookCallback(params); }

@@ -7,12 +7,6 @@
     <link rel="icon" type="image/png" href="{{ $favicon }}">
 
     <title>{{ .Parent.Title }} | Rules | Pandaqi Games</title>
-    <script>
-        window.PagedConfig = {
-            auto: false,
-            after: (flow) => { console.log("after", flow) },
-        };
-    </script>
 </head>
 {{ end }}
 
@@ -27,6 +21,5 @@
 {{ define "footer" }}
 {{ if .Site.Params.enableRulesJS }}
     {{ partial "func/load-assets.html" . }}
-    <script defer src="/lib/paged.polyfill.js"></script>
 {{ end }}
 {{ end }}

@@ -56,7 +56,7 @@ export const addCustomRulebookStyles = (params:RulebookParams, node:HTMLElement)
     }
 
     // The old code wrote these on <head>, where they inherit to nothing. Body is where the rulebook's
-    // own tokens live, and the paged print copy inherits with the rest of the page.
+    // own tokens live, and the paginated print copy inherits with the rest of the page.
     const root = document.body;
     if(params.fontBody) { root.style.setProperty("--body-font", params.fontBody); }
     if(params.fontHeader) { root.style.setProperty("--header-font", params.fontHeader); }

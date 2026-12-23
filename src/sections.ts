@@ -1,6 +1,6 @@
 import { findSheetForRulebookIcon, getAllRulebookIconKeys, getRulebookIconNode } from "./icons";
 import type { RulebookParams } from "./rulebook";
-import { ICONS } from "./theme/applyStyles";
+import { ICONS } from "./theme/apply-styles";
 import { toggleSectionFold } from "./toolbar";
 
 export const DEFAULT_SECTION_CLASS = "rulebook-section";
@@ -207,6 +207,8 @@ export const makeSectionHeader = (section:RulebookSection, indices = [], params:
     header.classList.add(DEFAULT_SECTION_HEADER_CLASS);
     header.dataset.level = String(section.getLevel());
     header.dataset.sectionId = section.headingNode.id;
+    // Used by the print stylesheet's string-set for the running header.
+    header.dataset.sectionTitle = (section.headingNode.textContent ?? "").replace(/\s+/g, " ").trim();
 
     if(!flat)
     {

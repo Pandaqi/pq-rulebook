@@ -1,4 +1,4 @@
-// Regenerates src/theme/style.generated.ts from src/theme/style.css.
+// Regenerates src/theme/style-generated.ts from src/theme/style.css.
 //
 // style.css is the only stylesheet that is maintained by hand. The generated file embeds it as a
 // JavaScript string so a page that loads only the library still gets the built-in look, with no extra
@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cssPath = join(root, "src", "theme", "style.css");
-const outputPath = join(root, "src", "theme", "style.generated.ts");
+const outputPath = join(root, "src", "theme", "style-generated.ts");
 
 const css = readFileSync(cssPath, "utf8");
 const banner = [
@@ -34,10 +34,10 @@ if(check)
     try { current = readFileSync(outputPath, "utf8"); } catch(error) { /* missing counts as stale */ }
     if(current !== output)
     {
-        console.error("src/theme/style.generated.ts is out of date. Run `bun run gen:style`.");
+        console.error("src/theme/style-generated.ts is out of date. Run `bun run gen:style`.");
         process.exit(1);
     }
-    console.log("src/theme/style.generated.ts is up to date.");
+    console.log("src/theme/style-generated.ts is up to date.");
     process.exit(0);
 }
 

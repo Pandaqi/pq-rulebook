@@ -18,5 +18,5 @@ Two warnings before you start:
 - [Sections and references](/guide/sections) — folding, numbering, icons.
 - [Tables and images](/guide/tables-images) — the game piece overviews.
 - [Interactive examples](/guide/examples) — the interesting part.
-- [Printing](/guide/printing) — Paged.js and page numbers.
+- [Printing](/guide/printing) — browser print, advanced pagination and page numbers.
 - [Configuration](/reference/config) — every option.

@@ -1,5 +1,5 @@
 
-import type { InteractiveExample } from "./interactiveExample"
+import type { InteractiveExample } from "./interactive-example"
 
 export interface InteractiveExampleSimulatorParams
 {

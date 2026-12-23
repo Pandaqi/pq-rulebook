@@ -183,7 +183,7 @@ export const setTOCEnabled = (params:RulebookParams, enabled:boolean) =>
     }
 }
 
-// Adds the same table of contents to the print/paged copy. Keep this a plain element: Chromium's
+// Adds the same table of contents to the paginated print copy. Keep this a plain element: Chromium's
 // paginated print drops the contents of a closed/native <details> even when it is open on screen.
 export const cloneRulebookTOCForPrint = (toc:RulebookTOC | null) : HTMLElement | null =>
 {

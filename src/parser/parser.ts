@@ -1,5 +1,5 @@
 import { RulebookParams } from "../rulebook";
-import { marked } from "./marked.esm";
+import { marked } from "./marked-esm";
 
 const DEFAULT_RULEBOOK_CONTENT_CLASS = "rulebook-content";
 

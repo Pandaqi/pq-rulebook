@@ -13,4 +13,4 @@ export * from "./toc";
 export * from "./toolbar";
 export * from "./examples";
 export * from "./parser/parser";
-export * from "./theme/applyStyles";
+export * from "./theme/apply-styles";
