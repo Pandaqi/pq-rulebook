@@ -1,6 +1,6 @@
 {
   "name": "@pandaqi/pq-rulebook",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turn an HTML/Markdown page into an interactive, printable rulebook for a board game.",
   "type": "module",
   "license": "MIT",
