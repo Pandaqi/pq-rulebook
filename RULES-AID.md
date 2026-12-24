@@ -158,33 +158,14 @@ While the narrow overlay is open, `body` has the class `rulebook-aid-locked` (`o
 
 ## Hugo / Pandaqi
 
-The studio site (`pandaqi-studio-dev`) wires this up as follows:
+Both studio sites (`pandaqi-studio` and `pandaqi-studio-dev`) wire this up as follows:
 
-1. `package.json` depends on `@pandaqi/pq-rules-aid` (`^1.0.1`) next to `@pandaqi/pq-rulebook` and `@pandaqi/pq-game-material`.
-2. `config.toml` mounts `node_modules/@pandaqi/pq-rules-aid/dist` at `assets/lib/pq-rules-aid` (for `style.css`) and `dist/hugo` at `layouts` (for the `ruletree` shortcode). Those mounts make `{{< ruletree src="turn.ruletree" >}}` work and let `resources.Get "/lib/pq-rules-aid/style.css"` find the tree stylesheet.
-3. `themes/pandaqi-woodland/layouts/_partials/func/has-rules-aid.html` reports whether a page has a tree host; `load-page-styles.html` links the tree stylesheet (and the panel stylesheet when needed) only on those pages, and `load-assets.html` picks the wrapper entry and loads the rules-aid vendor bundle only on those pages.
-4. `assets/lib/vendor/pq-rules-aid-global.ts` builds `/lib/vendor/pq-rules-aid.js` from `@pandaqi/pq-rules-aid/rulebook`; `assets/js/shims/pq-rules-aid-rulebook.js` lets a page bundle use that adapter without a second copy.
-5. `themes/pandaqi-woodland/layouts/rules/list.html` writes the translated labels (from `data/i18n/{en,nl}.toml`: `rules_aid_open`, `rules_aid_hint`, `rules_aid_title`, `rules_aid_close`) onto `<article id="rulebook-content">` as `data-aid-*` attributes.
-
-### Until the next pq-rulebook release
-
-The npm release `@pandaqi/pq-rulebook@1.0.0` predates the built-in UI. Pandaqi therefore carries a **temporary** theme-side copy — scaffolding to delete after the next release, not a second implementation to maintain:
-
-* `assets/lib/rulebook-with-aid.ts` draws the same DOM and behaviour with `loadRulebook({ onReady(api) })` and the adapter, reading the labels from the `data-aid-*` attributes; `assets/lib/rulebook-default-aid.ts` is the default rulebook entry for pages with a tree.
-* `themes/pandaqi-woodland/assets/css/rulebook-aid.css` holds the panel CSS (the published stylesheet does not have it yet).
-* Both step aside automatically once a newer `pq-rulebook` is installed: `load-page-styles.html` leaves the theme CSS out when the linked `pq-rulebook` stylesheet already contains `.rulebook-aid`, and the wrapper skips the page when the shell already has a rules-aid panel.
-
-After releasing a new `pq-rulebook` (the release workflow bumps to the next version you pick — a patch by default, e.g. `1.0.1`, or `1.1.0` when you choose minor — and publishes), update Pandaqi with `bun install` / `bun update @pandaqi/pq-rulebook`. Then the cleaner setup becomes available (optional, everything already works):
-
-* `rulebook-with-aid.ts` can call `loadRulebook({ ...params, rulesAid: config })` from the core entry, or entries can import from `@pandaqi/pq-rules-aid/rulebook`-free `/rules-aid` entry (via a shim for the generated global build);
-* the theme's `rulebook-aid.css` and the wrapper can be deleted once the built-in UI and CSS are what you want.
-
-### Release and update checklist
-
-1. Release `@pandaqi/pq-rulebook` (GitHub Actions → Release) and `@pandaqi/pq-game-material` (so its `pq-webprint` dependency is `^1.0.0` on npm too, not `file:../pq-webprint`).
-2. In `pandaqi-studio-dev` (and the live studio copy): `bun update @pandaqi/pq-rulebook @pandaqi/pq-game-material`.
-3. Build with `hugo --gc --minify --cleanDestinationDir`. Check a rulebook page with a tree for the **Open Rules Aid** launch bar, the **Rules Aid** toolbar button, the right-hand panel on a wide window and the overlay on a narrow one.
-4. Remove the theme-side fallback (`assets/lib/rulebook-with-aid.ts`, `rulebook-default-aid.ts`, `assets/css/rulebook-aid.css`) only after step 3 looks right. Until then it is duplicated scaffolding; do not add features to both copies.
+1. `package.json` depends on `@pandaqi/pq-rulebook` (`^1.1.0`) next to `@pandaqi/pq-rules-aid` (`^1.0.1`) and `@pandaqi/pq-game-material`. Release 1.1 includes the built-in rules-aid UI and the `/rules-aid` entries.
+2. `config.toml` mounts `node_modules/@pandaqi/pq-rulebook/dist` at `assets/lib/pq-rulebook` (for `theme/style.css`), `node_modules/@pandaqi/pq-rules-aid/dist` at `assets/lib/pq-rules-aid` (for `style.css`) and `node_modules/@pandaqi/pq-rules-aid/dist/hugo` at `layouts` (for the `ruletree` shortcode). Those mounts make `{{< ruletree src="turn.ruletree" >}}` work and let the stylesheet lookups resolve.
+3. `themes/pandaqi-woodland/layouts/_partials/func/has-rules-aid.html` reports whether a page has a tree host. `load-page-styles.html` links the tree's own stylesheet only on those pages; the launch bar, panel and overlay styles come from the library stylesheet every rules page links. `load-assets.html` picks the rulebook entry per page: `assets/lib/rulebook-default.ts` for a plain rulebook, `assets/lib/rulebook-default-aid.ts` for a page with a tree, and every custom rulebook entry imports `loadRulebook` from `@pandaqi/pq-rulebook/rules-aid/global` when its page has a tree.
+4. The shared vendor bundles are emitted only for the pages that need them: `assets/lib/vendor/pq-rulebook-global.ts` builds `/lib/vendor/pq-rulebook.js` from `@pandaqi/pq-rulebook/global`, and `assets/lib/vendor/pq-rules-aid-global.ts` builds `/lib/vendor/pq-rules-aid.js` from `@pandaqi/pq-rules-aid/rulebook`. `themes/pandaqi-woodland/layouts/_partials/func/vendor-bundles.html` triggers each bundle when a page bundle mentions its global.
+5. `themes/pandaqi-woodland/layouts/_partials/func/js-shims.html` maps the library imports onto those bundles. `assets/js/shims/pq-rulebook.js` reads `window.PQ_RULEBOOK` and `assets/js/shims/pq-rules-aid-rulebook.js` reads `window.PQ_RULES_AID_RULEBOOK`. `assets/js/shims/pq-rulebook-rules-aid.js` stands in for `@pandaqi/pq-rulebook/rules-aid/global`: it registers the tree adapter with the library and passes the translated labels to `loadRulebook({ rulesAid: ... })`.
+6. `themes/pandaqi-woodland/layouts/rules/list.html` writes the translated labels (from `themes/pandaqi-woodland/data/i18n/{en,nl}.toml`: `rules_aid_open`, `rules_aid_hint`, `rules_aid_title`, `rules_aid_close`) onto `<article id="rulebook-content">` as `data-aid-*` attributes, which the shim in step 5 reads.
 
 ## Tests
 
