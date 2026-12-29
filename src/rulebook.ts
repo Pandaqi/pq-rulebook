@@ -8,6 +8,7 @@ import type { RulesAidOptions } from "./rules-aid/types";
 import { createRootSection, ensureUniqueHeadingIDs, findSectionByID, findSections, flattenSections, getSectionAsFlatHTML, getSectionNodes, makeSectionInteractiveRecursively, RulebookSection } from "./sections";
 import { createRulebookTableHTML, foldAllTables, makeTablesInteractive, RulebookTableParams, toggleTablesExpanded } from "./tables";
 import { addCustomRulebookStyles, addDefaultRulebookStyles } from "./theme/apply-styles";
+import { dressRulebook, undressRulebook, wantsTheme, type RulebookTheme } from "./theme/hook";
 import { createRulebookScrollTracker, createRulebookTOC, RulebookScrollTracker, RulebookTOC, setTOCInPrint } from "./toc";
 import { createProgressBar, createToolbar, foldAll, makeImagesClickable, makeInternalAnchorsWork, printAdvancedRulebook, printBrowserRulebook, unfoldAll } from "./toolbar";
 
@@ -32,6 +33,8 @@ export interface RulebookParams
     fontSize?: string, // screen size, e.g. "12px"; print keeps its own 9.5pt baseline (override it with @media print in `styles`)
     fontBody?: string,
     fontHeader?: string,
+    theme?: RulebookTheme|false, // a shared .theme by name, path or files; left out, a rulebook without own style wears the neutral theme
+    sectionColors?: boolean, // default true; false gives chapters one colour in a theme
     className?: string, // extra class(es) on the wrapper
     headerIcons?: string[],
     hideHeaderIcons?: boolean,
@@ -74,6 +77,7 @@ export interface RulebookParams
     _api?: RulebookAPI
     _printing?: boolean
     _rulesAidDestroy?: () => void
+    _undress?: () => void
     _fontScale?: number
     _displayMode?: "light"|"dark"|"contrast"
     _printMargins?: "compact"|"normal"|"roomy"
@@ -226,6 +230,11 @@ const applyTheme = (params:RulebookParams) =>
         // let the built-in color-mix / fallback provide a matching tint
         root.style.removeProperty("--rb-accent-soft");
     }
+    else if(wantsTheme(params))
+    {
+        root.style.removeProperty("--rb-accent");
+        root.style.removeProperty("--rb-accent-soft");
+    }
     else
     {
         const accent = pickAccent(params.title ?? DEFAULT_RULEBOOK_TITLE);
@@ -261,6 +270,13 @@ const createRulebookAPI = (params:RulebookParams, node:HTMLElement, shell:HTMLEl
             params.title = title;
             updateTitleBlock(params);
             applyTheme(params);
+            dressRulebook(params);
+        },
+        setTheme: (theme:RulebookTheme|false|undefined) =>
+        {
+            params.theme = theme;
+            applyTheme(params);
+            return dressRulebook(params);
         },
         setTOCInPrint: (enabled:boolean) => { setTOCInPrint(params, enabled); },
 
@@ -278,6 +294,7 @@ const createRulebookAPI = (params:RulebookParams, node:HTMLElement, shell:HTMLEl
             params._tracker?.destroy();
             params._rulesAidDestroy?.();
             params._rulesAidDestroy = undefined;
+            undressRulebook(params);
             toc?.destroy();
             unregisterRulebookAPI(api);
             shell.remove();
@@ -306,6 +323,7 @@ export const resetRulebook = (params:RulebookParams, node:HTMLElement) =>
     params._toc?.destroy();
     params._rulesAidDestroy?.();
     params._rulesAidDestroy = undefined;
+    undressRulebook(params);
     if(params._api) { unregisterRulebookAPI(params._api); }
 
     // Replace only the rulebook node (and the wrapper built around it). The old code wiped
@@ -401,6 +419,7 @@ export const loadRulebookCallback = (params:RulebookParams) =>
     // insert stylesheet
     addDefaultRulebookStyles(document.head);
     addCustomRulebookStyles(params, document.head);
+    if(params._api) { dressRulebook(params); }
 
     if(params._api) { params.onReady?.(params._api); }
     return node;

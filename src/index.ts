@@ -6,3 +6,5 @@ import { setEmbeddedRulebookStyles } from "./theme/apply-styles";
 import { INLINE_STYLES } from "./theme/style-generated";
 
 setEmbeddedRulebookStyles(INLINE_STYLES);
+
+export * from "./theme/index";

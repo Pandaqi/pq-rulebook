@@ -37,6 +37,7 @@ export interface RulebookAPI
     foldTables(folded?:boolean): void, // true -> compact cards, false -> fully expanded list
 
     setTitle(title:string): void,
+    setTheme(theme:import("./theme/hook").RulebookTheme|false|undefined): Promise<void>,
     setTOCInPrint(enabled:boolean): void,
 
     getHTML(flat?:boolean): string,

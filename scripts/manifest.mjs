@@ -10,6 +10,8 @@
 export const STATIC_FILES = [
     ["src/parser/marked-esm.js", "parser/marked-esm.js"],
     ["src/theme/style.css", "theme/style.css"],
+    ["src/theme/engine/dress-generated.js", "theme/engine/dress-generated.js"],
+    ["src/theme/engine/dress-generated.d.ts", "theme/engine/dress-generated.d.ts"],
     ["src/hugo", "hugo"],
     ["src/static", "static"],
 ];

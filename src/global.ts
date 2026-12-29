@@ -16,3 +16,4 @@ export * from "./parser/parser";
 export * from "./rules-aid/ui";
 export * from "./rules-aid/types";
 export * from "./theme/apply-styles";
+export * from "./theme/hook";

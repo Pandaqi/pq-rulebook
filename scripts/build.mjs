@@ -94,6 +94,8 @@ const fixEsmExtensions = (dir) =>
     }
 };
 
+run([join(root, "scripts", "generate-theme.mjs"), "--check"]);
+
 console.log(pad("clean") + "dist/");
 rmSync(dist, { recursive: true, force: true });
 
