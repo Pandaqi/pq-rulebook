@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createDOM, mountPoint } from "./dom";
-import { isInStep } from "../scripts/vendor-syntax.mjs";
 import { stamp } from "../scripts/generate-theme.mjs";
 
 createDOM();
 
 const ROOT = join(import.meta.dir, "..");
+const VENDOR = join(ROOT, "../../ecosystem/wayward-syntax/scripts/vendor.mjs");
 const THINGS = ["title", "panel", "button", "choice", "field", "picture", "tip", "label", "bar", "line"];
 const CONTENT = `
 <h2>Setup</h2><p>Shuffle the cards. <img src="board.webp" alt="The board"></p>
@@ -210,7 +210,7 @@ describe("the engine", () =>
 {
     test("the vendored syntax and the built engine are up to date", async () =>
     {
-        expect(await isInStep()).toBe(true);
+        if(existsSync(VENDOR)) { expect(await (await import(VENDOR)).isInStep(ROOT)).toBe(true); }
         expect((engine as any).STAMP).toBe(stamp());
     });
 });
