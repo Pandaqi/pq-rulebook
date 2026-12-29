@@ -1,3 +1,4 @@
+import { stillTreesForPrint } from "./rules-aid/ui";
 import { printPaged } from "@pandaqi/pq-webprint/paginate";
 import { type RulebookParams } from "./rulebook";
 import { DEFAULT_SECTION_CONTENT_CLASS, DEFAULT_SECTION_HEADER_CLASS, getAllSections, getSectionAsFlatHTML, RulebookSection, unfoldAllSectionsAbove } from "./sections";
@@ -184,7 +185,7 @@ export const printBrowserRulebook = (params:RulebookParams, node:HTMLElement) =>
     window.print();
 }
 
-const buildPrintSource = (params:RulebookParams) : HTMLElement =>
+export const buildPrintSource = (params:RulebookParams) : HTMLElement =>
 {
     const source = document.createElement("div");
     source.className = "rulebook-print-source";
@@ -201,6 +202,7 @@ const buildPrintSource = (params:RulebookParams) : HTMLElement =>
     }
 
     source.appendChild(getSectionAsFlatHTML(params._sectionRoot, params));
+    stillTreesForPrint(source);
     return source;
 }
 

@@ -28,6 +28,20 @@ let panelCounter = 0;
 const isInlineHost = (host:HTMLElement) =>
     host.hasAttribute(RULES_AID_INLINE_ATTRIBUTE) || !!host.closest(`[${RULES_AID_INLINE_ATTRIBUTE}]`);
 
+export const stillTreesForPrint = (source:HTMLElement) =>
+{
+    for(const host of Array.from(source.querySelectorAll(RULES_AID_HOST_SELECTOR)) as HTMLElement[])
+    {
+        if(!isInlineHost(host)) { host.remove(); continue; }
+
+        const still = host.ownerDocument.createElement("div");
+        still.className = host.className;
+        for(const name of host.getAttributeNames().filter((one) => one.startsWith("data-theme"))) { still.setAttribute(name, host.getAttribute(name)!); }
+        still.append(...Array.from(host.childNodes));
+        host.replaceWith(still);
+    }
+};
+
 const requestFrame = (api:RulebookAPI, callback:() => void) =>
 {
     const view = api.node.ownerDocument?.defaultView as any;

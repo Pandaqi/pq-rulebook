@@ -251,3 +251,20 @@ describe("tables, trees and the theme", () =>
         expect(css.slice(0, css.indexOf(dark)).trimEnd()).toEndWith("@media screen\n{");
     });
 });
+
+describe("a tree on paper with Print (Advanced)", () =>
+{
+    test("a tree from the panel is left out, a tree in the text keeps its drawing", async () =>
+    {
+        const { buildPrintSource } = await import("../src/toolbar");
+        createDOM();
+        const article = mountPoint('<h2>Play</h2><p>Go.</p><pq-rules-aid></pq-rules-aid><div data-rules-aid data-rulebook-inline><svg class="drawn"></svg></div>');
+        const all:any = { title: "Mice", tables: {}, rulesAid: { mount: () => {} } };
+        library.loadRulebookCallback(all);
+        expect(article.querySelector(".rulebook-section")).not.toBeNull();
+        const source = buildPrintSource(all);
+        expect(source.querySelectorAll("pq-rules-aid, [data-rules-aid]").length).toBe(0);
+        expect(source.querySelectorAll(".drawn").length).toBe(1);
+        all._api.destroy();
+    });
+});
