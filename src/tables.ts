@@ -174,9 +174,12 @@ export const convertRulesTableDictToHTML = (params:RulebookTableParams = {}) =>
         iconCont.classList.add("icon-container");
         entry.appendChild(iconCont);
 
-        const iconNode = getRulebookIconNode(data, params.icons);
-        iconNode.classList.add("rulebook-table-icon");
-        iconCont.appendChild(iconNode);
+        if(params.icons || data.sheetURL)
+        {
+            const iconNode = getRulebookIconNode(data, params.icons ?? {} as IconSheetParams);
+            iconNode.classList.add("rulebook-table-icon");
+            iconCont.appendChild(iconNode);
+        }
 
         const heading = data.heading ?? data.label ?? key;
         const headingCont = document.createElement("div");

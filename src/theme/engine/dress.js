@@ -50,6 +50,33 @@ const VARIABLES = [
     "color:var(--theme-ink)",
 ];
 
+const TREE_TOKENS = {
+    page: "var(--theme-paper)",
+    surface: "var(--theme-surface)",
+    "surface-2": "var(--theme-surface)",
+    "surface-3": "var(--theme-raised,var(--theme-surface))",
+    text: "var(--theme-ink)",
+    "text-muted": "var(--theme-muted)",
+    "text-inverse": "var(--theme-paper)",
+    primary: "var(--theme-accent)",
+    "primary-strong": "var(--theme-accent)",
+    "primary-soft": "var(--theme-raised,var(--theme-surface))",
+    "on-primary": "var(--theme-accent-ink)",
+    success: "var(--theme-good)",
+    warning: "var(--theme-warn)",
+    error: "var(--theme-bad)",
+    focus: "var(--theme-focus)",
+    border: "var(--theme-line)",
+    "border-strong": "var(--theme-line)",
+    "honey-soft": "var(--theme-raised,var(--theme-surface))",
+    "honey-strong": "var(--theme-accent)",
+    "fern-soft": "var(--theme-surface)",
+    "font-body": "var(--theme-font-body,var(--body-font))",
+    "font-heading": "var(--theme-font-heading,var(--header-font))",
+};
+
+const treeRules = (root) => `${root} .pq-tree{${Object.entries(TREE_TOKENS).map(([name, value]) => `--pq-${name}:${value};`).join("")}}`;
+
 const shapeVariables = (theme) => [
     theme.written.includes("fonts.body") ? "--body-font:var(--theme-font-body)" : "",
     theme.written.includes("fonts.heading") ? "--header-font:var(--theme-font-heading)" : "",
@@ -125,6 +152,7 @@ export const dress = (source, url, selector) =>
         ...headerRules(root),
         ...roomRules(light, root),
         background(light, root),
+        treeRules(root),
         paperRules(resolve(source, "print"), root, url),
     ];
     return {

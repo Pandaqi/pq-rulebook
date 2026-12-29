@@ -214,3 +214,40 @@ describe("the engine", () =>
         expect((engine as any).STAMP).toBe(stamp());
     });
 });
+
+describe("tables, trees and the theme", () =>
+{
+    test("a table without an icon sheet still builds", () =>
+    {
+        const { article, api } = load({ tables: { cards: { data: { one: { heading: "One", desc: "Draw." } } } } },
+            "");
+        expect(article.querySelector(".rulebook-section")).not.toBeNull();
+        api.destroy();
+        const made = library.convertRulesTableDictToHTML({ data: { one: { heading: "One", desc: "Draw." } } });
+        expect(made.querySelectorAll(".rulebook-table-entry").length).toBe(1);
+        expect(made.querySelector(".rulebook-table-icon")).toBeNull();
+    });
+
+    test("a tree inside a themed rulebook reads the theme through the site tokens", async () =>
+    {
+        const { api } = load({ theme: await travel("ravenwood") });
+        await library.themeReady();
+        const rule = worn().split("\n").find((line) => line.includes("--pq-page:var(--theme-paper)"))!;
+        expect(rule).toContain(":not(.display-mode-contrast)");
+        expect(rule).toContain(".pq-tree");
+        for(const token of ["--pq-surface:", "--pq-text:", "--pq-primary:", "--pq-border:", "--pq-font-body:"])
+        {
+            expect(rule).toContain(token);
+        }
+        api.destroy();
+    });
+
+    test("the dark palette of the trees leaves a themed rulebook alone, and paper too", () =>
+    {
+        const css = readFileSync(join(ROOT, "src/theme/style.css"), "utf8").replaceAll("\r\n", "\n");
+        const dark = ".display-mode-dark:not([data-themed]) .rulebook-aid-body .pq-tree";
+        expect(css).toContain(dark);
+        expect(css).not.toContain("\n.display-mode-dark .rulebook-aid-body .pq-tree");
+        expect(css.slice(0, css.indexOf(dark)).trimEnd()).toEndWith("@media screen\n{");
+    });
+});

@@ -1725,44 +1725,47 @@ body.rulebook-aid-locked
 
 /* Inside the panel the tree follows the rulebook's own display mode. Page-wide light/dark switches
    do not know about these body classes, so the tree would stay light on a dark panel. */
-.display-mode-dark .rulebook-aid-body .pq-tree
+@media screen
 {
-    --pq-tree-surface: var(--rb-bg);
-    --pq-tree-surface-2: #34322f;
-    --pq-tree-ink: #fcf6e0;
-    --pq-tree-muted: #b7aa9d;
-    --pq-tree-inverse: #2b2a28;
-    --pq-tree-accent: #9db4dc;
-    --pq-tree-accent-strong: #c7d6f3;
-    --pq-tree-accent-soft: #35405a;
-    --pq-tree-on-accent: #1b1b1b;
-    --pq-tree-success: #8fd19e;
-    --pq-tree-warning: #f0c36d;
-    --pq-tree-danger: #f0908f;
-    --pq-tree-focus: #ffd166;
-    --pq-tree-node-bg: #34322f;
-    --pq-tree-node-border: rgba(255, 238, 221, 0.28);
-    --pq-tree-node-border-strong: #b7aa9d;
-    --pq-tree-node-shadow: none;
-    --pq-tree-decision-bg: #45392a;
-    --pq-tree-decision-border: #d9a94b;
-    --pq-tree-end-bg: #293a2e;
-    --pq-tree-end-border: #8fd19e;
-    --pq-tree-media-bg: #3d3a36;
-    --pq-tree-edge: #a39482;
-    --pq-tree-edge-muted: #7a6f63;
-    --pq-tree-label-bg: #2b2a28;
-    --pq-tree-label-border: #5c544a;
-    --pq-tree-group-bg: #34322f;
-    --pq-tree-group-border: #5c544a;
-    --pq-tree-group-ink: #b7aa9d;
-    --pq-tree-toolbar-bg: #2b2a28;
-    --pq-tree-toolbar-ink: #fcf6e0;
-    --pq-tree-button-bg: #3a3835;
-    --pq-tree-button-hover: #474441;
-    --pq-tree-panel-bg: #34322f;
-    --pq-tree-panel-border: #5c544a;
-    --pq-tree-panel-ink: #fcf6e0;
+    .display-mode-dark:not([data-themed]) .rulebook-aid-body .pq-tree
+    {
+        --pq-tree-surface: var(--rb-bg);
+        --pq-tree-surface-2: #34322f;
+        --pq-tree-ink: #fcf6e0;
+        --pq-tree-muted: #b7aa9d;
+        --pq-tree-inverse: #2b2a28;
+        --pq-tree-accent: #9db4dc;
+        --pq-tree-accent-strong: #c7d6f3;
+        --pq-tree-accent-soft: #35405a;
+        --pq-tree-on-accent: #1b1b1b;
+        --pq-tree-success: #8fd19e;
+        --pq-tree-warning: #f0c36d;
+        --pq-tree-danger: #f0908f;
+        --pq-tree-focus: #ffd166;
+        --pq-tree-node-bg: #34322f;
+        --pq-tree-node-border: rgba(255, 238, 221, 0.28);
+        --pq-tree-node-border-strong: #b7aa9d;
+        --pq-tree-node-shadow: none;
+        --pq-tree-decision-bg: #45392a;
+        --pq-tree-decision-border: #d9a94b;
+        --pq-tree-end-bg: #293a2e;
+        --pq-tree-end-border: #8fd19e;
+        --pq-tree-media-bg: #3d3a36;
+        --pq-tree-edge: #a39482;
+        --pq-tree-edge-muted: #7a6f63;
+        --pq-tree-label-bg: #2b2a28;
+        --pq-tree-label-border: #5c544a;
+        --pq-tree-group-bg: #34322f;
+        --pq-tree-group-border: #5c544a;
+        --pq-tree-group-ink: #b7aa9d;
+        --pq-tree-toolbar-bg: #2b2a28;
+        --pq-tree-toolbar-ink: #fcf6e0;
+        --pq-tree-button-bg: #3a3835;
+        --pq-tree-button-hover: #474441;
+        --pq-tree-panel-bg: #34322f;
+        --pq-tree-panel-border: #5c544a;
+        --pq-tree-panel-ink: #fcf6e0;
+    }
 }
 
 .display-mode-contrast .rulebook-aid-body .pq-tree
