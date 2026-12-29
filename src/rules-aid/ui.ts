@@ -28,16 +28,21 @@ let panelCounter = 0;
 const isInlineHost = (host:HTMLElement) =>
     host.hasAttribute(RULES_AID_INLINE_ATTRIBUTE) || !!host.closest(`[${RULES_AID_INLINE_ATTRIBUTE}]`);
 
-export const stillTreesForPrint = (source:HTMLElement) =>
+const treeHosts = (root:HTMLElement) => Array.from(root.querySelectorAll(RULES_AID_HOST_SELECTOR)) as HTMLElement[];
+
+export const stillTreesForPrint = (source:HTMLElement, live?:HTMLElement) =>
 {
-    for(const host of Array.from(source.querySelectorAll(RULES_AID_HOST_SELECTOR)) as HTMLElement[])
+    const drawn = live ? treeHosts(live).filter(isInlineHost) : [];
+    let next = 0;
+    for(const host of treeHosts(source))
     {
         if(!isInlineHost(host)) { host.remove(); continue; }
 
+        const from = drawn[next++] ?? host;
         const still = host.ownerDocument.createElement("div");
-        still.className = host.className;
-        for(const name of host.getAttributeNames().filter((one) => one.startsWith("data-theme"))) { still.setAttribute(name, host.getAttribute(name)!); }
-        still.append(...Array.from(host.childNodes));
+        still.className = from.className;
+        for(const name of from.getAttributeNames().filter((one) => one.startsWith("data-theme"))) { still.setAttribute(name, from.getAttribute(name)!); }
+        still.append(...Array.from(from.childNodes, (node) => node.cloneNode(true)));
         host.replaceWith(still);
     }
 };

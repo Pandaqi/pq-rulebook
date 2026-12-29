@@ -258,13 +258,28 @@ describe("a tree on paper with Print (Advanced)", () =>
     {
         const { buildPrintSource } = await import("../src/toolbar");
         createDOM();
-        const article = mountPoint('<h2>Play</h2><p>Go.</p><pq-rules-aid></pq-rules-aid><div data-rules-aid data-rulebook-inline><svg class="drawn"></svg></div>');
-        const all:any = { title: "Mice", tables: {}, rulesAid: { mount: () => {} } };
+        const article = mountPoint('<h2>Play</h2><p>Go.</p><pq-rules-aid></pq-rules-aid><div data-rules-aid data-rulebook-inline>Start</div>');
+        const all:any = { title: "Mice", tables: {}, rulesAid: { mount: ({ root }:{ root:HTMLElement }) => root.querySelectorAll("[data-rulebook-inline]").forEach((host) => { host.innerHTML = '<svg class="drawn"></svg>'; }) } };
         library.loadRulebookCallback(all);
         expect(article.querySelector(".rulebook-section")).not.toBeNull();
         const source = buildPrintSource(all);
         expect(source.querySelectorAll("pq-rules-aid, [data-rules-aid]").length).toBe(0);
         expect(source.querySelectorAll(".drawn").length).toBe(1);
+        expect(source.textContent).not.toContain("Start");
+        expect(article.querySelectorAll(".drawn").length).toBe(1);
         all._api.destroy();
+    });
+});
+
+describe("a tree in the text follows the reader too", () =>
+{
+    test("dark and high contrast reach an inline tree", () =>
+    {
+        const css = readFileSync(join(ROOT, "src/theme/style.css"), "utf8").replaceAll("\r\n", "\n");
+        for(const mode of [".display-mode-dark:not([data-themed])", ".display-mode-contrast"])
+        {
+            expect(css).toContain(`${mode} .pq-tree[data-rulebook-inline]`);
+            expect(css).toContain(`${mode} [data-rulebook-inline] .pq-tree`);
+        }
     });
 });

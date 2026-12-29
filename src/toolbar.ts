@@ -202,7 +202,7 @@ export const buildPrintSource = (params:RulebookParams) : HTMLElement =>
     }
 
     source.appendChild(getSectionAsFlatHTML(params._sectionRoot, params));
-    stillTreesForPrint(source);
+    stillTreesForPrint(source, params._shell);
     return source;
 }
 

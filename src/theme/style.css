@@ -1727,7 +1727,9 @@ body.rulebook-aid-locked
    do not know about these body classes, so the tree would stay light on a dark panel. */
 @media screen
 {
-    .display-mode-dark:not([data-themed]) .rulebook-aid-body .pq-tree
+    .display-mode-dark:not([data-themed]) .rulebook-aid-body .pq-tree,
+    .display-mode-dark:not([data-themed]) .pq-tree[data-rulebook-inline],
+    .display-mode-dark:not([data-themed]) [data-rulebook-inline] .pq-tree
     {
         --pq-tree-surface: var(--rb-bg);
         --pq-tree-surface-2: #34322f;
@@ -1768,7 +1770,9 @@ body.rulebook-aid-locked
     }
 }
 
-.display-mode-contrast .rulebook-aid-body .pq-tree
+.display-mode-contrast .rulebook-aid-body .pq-tree,
+.display-mode-contrast .pq-tree[data-rulebook-inline],
+.display-mode-contrast [data-rulebook-inline] .pq-tree
 {
     --pq-tree-surface: #000000;
     --pq-tree-surface-2: #000000;
