@@ -75,6 +75,12 @@ Sections nest, so a level-3 section lives inside its level-2 parent. Fold state 
 
 Other names you may want: `.rulebook-table`, `.rulebook-example`, `.rulebook-progress-bar`, `.rulebook-toast`, `.rulebook-icon`, `.rulebook-image-overlay`.
 
+## Shared themes
+
+`theme: "forest"` wears `themes/forest/forest.theme`, the same file our quizzes and escape rooms use, on screen and on paper.
+
+A rulebook wears a theme only on the self-contained entries. It stays as it is with `styles`, `stylesheet`, `cssVars`, `accent`, `fontBody`, `fontHeader`, a linked stylesheet marked `data-rulebook-default-styles`, or `theme: false`. A site on the `/global` entry adds `import "@pandaqi/pq-rulebook/theme"` to use `theme`.
+
 ## Your own CSS
 
 Prefer `styles`, `stylesheet` or `cssVars` over editing the theme. The theme is small on purpose and will be replaced by updates.

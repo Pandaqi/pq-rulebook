@@ -35,6 +35,8 @@ Every key is optional. With no argument, the library reads `#rulebook-content` a
 | `fontSize` | `string` | Screen text size, like `"12px"`. |
 | `fontBody` | `string` | Font family for the body. |
 | `fontHeader` | `string` | Font family for the headings. |
+| `theme` | `string` or `false` | A shared `.theme` by name or path. Left out, a rulebook without its own style wears the neutral theme; `false` keeps the plain stylesheet. |
+| `sectionColors` | `boolean` | Default `true`: chapters get their own theme colour. |
 | `className` | `string` | Extra classes on the wrapper. |
 
 Print deliberately uses its own colours and type size. Override those with an `@media print` block in `styles`.

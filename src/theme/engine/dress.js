@@ -107,7 +107,7 @@ const paperRules = (theme, root, url) =>
     const both = `${root},${root}.display-mode-dark`;
     const accent = `--rb-accent:var(--theme-accent)!important;--rb-accent-soft:${soft}!important`;
     const header = `${root} .rulebook-section-header`;
-    return `@media print{${both}{${colours}${VARIABLES.join(";")};${accent};color-scheme:light;background-image:none}` +
+    return `@media print{${both}{${colours}${VARIABLES.join(";")};${accent};color-scheme:light;background-image:none}${root} .rulebook-title-label[data-thing]{margin-inline:0 auto}${root} .rulebook-layout{margin-block:0}` +
         `${header}{background:transparent!important;color:var(--theme-ink)!important;border:0!important;border-bottom:1.5px solid var(--rb-mark,var(--theme-accent))!important;border-radius:0}}`;
 };
 
