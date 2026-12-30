@@ -7,7 +7,7 @@ import { stamp } from "../scripts/generate-theme.mjs";
 createDOM();
 
 const ROOT = join(import.meta.dir, "..");
-const VENDOR = join(ROOT, "../../ecosystem/wayward-syntax/scripts/vendor.mjs");
+const VENDOR = join(ROOT, "../../../ecosystem/wayward-syntax/scripts/vendor.mjs");
 const THINGS = ["title", "panel", "button", "choice", "field", "picture", "tip", "label", "bar", "line"];
 const CONTENT = `
 <h2>Setup</h2><p>Shuffle the cards. <img src="board.webp" alt="The board"></p>
