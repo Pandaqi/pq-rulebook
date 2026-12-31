@@ -52,6 +52,20 @@ Or load `dist/pq-rulebook.rules-aid.global.js` with a plain `<script>` tag. The 
 
 See the docs for everything `config` can do. You likely don't need any of it and can just ignore it!
 
+### A file and one tag
+
+A rulebook can also be one `.rulebook` file (front matter and Markdown), shown with one tag. It stays inside its own box.
+
+```html
+<pq-rulebook src="game.rulebook"></pq-rulebook>
+```
+
+```
+pq-rulebook new game
+pq-rulebook check game.rulebook
+pq-rulebook export game.rulebook
+```
+
 ## Why To Use?
 
 It turns a web page into an _interactive rulebook_. Because that's by far the best and most fun way to learn a new game!

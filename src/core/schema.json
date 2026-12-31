@@ -1,0 +1,19 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Rulebook frontmatter",
+    "description": "The lines between --- at the top of a .rulebook file. The rest is Markdown.",
+    "type": "object",
+    "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "summary": { "type": "string" },
+        "language": { "type": "string" },
+        "theme": { "type": "string" },
+        "maker": { "type": "string" },
+        "version": { "type": "string" },
+        "topics": { "type": "string", "description": "Separated by commas." }
+    },
+    "required": ["title"],
+    "additionalProperties": true
+}

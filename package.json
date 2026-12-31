@@ -1,6 +1,6 @@
 {
   "name": "@pandaqi/pq-rulebook",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Turn an HTML/Markdown page into an interactive, printable rulebook for a board game.",
   "type": "module",
   "license": "MIT",
@@ -32,6 +32,11 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json",
+    "./core": {
+      "types": "./dist/entries/core.d.ts",
+      "default": "./dist/entries/core.js"
+    },
+    "./schema": "./dist/core/schema.json",
     "./global": {
       "types": "./dist/global.d.ts",
       "default": "./dist/global.js"
@@ -72,7 +77,9 @@
     "README.md",
     "RULES-AID.md",
     "DOCS.md",
-    "LICENSE.md"
+    "LICENSE",
+    "CHANGELOG.md",
+    "docs/agent-guide.md"
   ],
   "publishConfig": {
     "access": "public"
@@ -83,7 +90,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "gen:style": "bun run scripts/generate-style.mjs",
     "check:style": "bun run scripts/generate-style.mjs --check",
-    "vendor": "bun ../../../ecosystem/wayward-syntax/scripts/vendor.mjs .",
+    "vendor": "bun ../../../ecosystem/wayward-syntax/scripts/vendor.mjs . && bun scripts/generate-syntax.mjs",
     "gen:theme": "bun run scripts/generate-theme.mjs",
     "check:theme": "bun run scripts/generate-theme.mjs --check",
     "prepublishOnly": "bun run build",
@@ -98,6 +105,15 @@
   "devDependencies": {
     "happy-dom": "^21.0.4",
     "typescript": "5.9.3",
-    "vitepress": "^1.6.4"
+    "vitepress": "^1.6.4",
+    "@thewaywardmelody/wayward-syntax": "file:vendor/wayward-syntax"
+  },
+  "framework": {
+    "ends": false,
+    "print": false,
+    "bundle": false
+  },
+  "bin": {
+    "pq-rulebook": "./dist/cli/main.js"
   }
 }

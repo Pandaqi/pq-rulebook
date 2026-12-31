@@ -1,3 +1,4 @@
+import { uniqueID } from "./unique";
 import { stillTreesForPrint } from "./rules-aid/ui";
 import { printPaged } from "@pandaqi/pq-webprint/paginate";
 import { type RulebookParams } from "./rulebook";
@@ -252,7 +253,7 @@ export const createToolbar = (params:RulebookParams, node:HTMLElement) : HTMLEle
     inner.classList.add("rulebook-toolbar-inner");
     toolbar.appendChild(inner);
 
-    const menuID = "rulebook-menu-" + Math.random().toString(36).slice(2, 8);
+    const menuID = uniqueID("rulebook-menu");
 
     const menuButton = document.createElement("button");
     menuButton.type = "button";
@@ -313,8 +314,12 @@ export const createToolbar = (params:RulebookParams, node:HTMLElement) : HTMLEle
     const applyFontScale = () =>
     {
         const scale = params._fontScale;
-        document.documentElement.style.setProperty("--rb-font-scale", String(scale));
-        document.body.style.setProperty("--rb-font-scale", String(scale));
+        if(params.contained) { params._shell?.style.setProperty("--rb-font-scale", String(scale)); }
+        else
+        {
+            document.documentElement.style.setProperty("--rb-font-scale", String(scale));
+            document.body.style.setProperty("--rb-font-scale", String(scale));
+        }
         fontValue.textContent = Math.round(scale * 100) + "%";
         buttonFontSmall.disabled = scale <= MIN_FONT_SCALE;
         buttonFontLarge.disabled = scale >= MAX_FONT_SCALE;
@@ -381,8 +386,9 @@ export const createToolbar = (params:RulebookParams, node:HTMLElement) : HTMLEle
     {
         curMode = mode;
         params._displayMode = mode;
-        document.body.classList.remove("display-mode-light", "display-mode-dark", "display-mode-contrast");
-        document.body.classList.add(`display-mode-${ mode }`);
+        const root = params.contained ? params._shell : document.body;
+        root?.classList.remove("display-mode-light", "display-mode-dark", "display-mode-contrast");
+        root?.classList.add(`display-mode-${ mode }`);
         syncDisplayLabels();
     };
 
@@ -394,6 +400,8 @@ export const createToolbar = (params:RulebookParams, node:HTMLElement) : HTMLEle
     {
         setDisplayMode(curMode === "contrast" ? "light" : "contrast");
     });
+    buttonDisplayMode.setAttribute("data-setting", "display");
+    buttonContrast.setAttribute("data-setting", "display");
     setDisplayMode(curMode);
 
     const checkLabel = document.createElement("label");

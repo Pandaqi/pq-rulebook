@@ -8,3 +8,9 @@ import { INLINE_STYLES } from "./theme/style-generated";
 setEmbeddedRulebookStyles(INLINE_STYLES);
 
 export * from "./theme/index";
+
+// The one side effect of this entry besides its stylesheet: a page can use <pq-rulebook>.
+import { defineRulebookElement } from "./ui/element";
+export { defineRulebookElement } from "./ui/element";
+export { mount, type Mounted, type MountRequest, type SiteSettings } from "./ui/mount";
+defineRulebookElement();

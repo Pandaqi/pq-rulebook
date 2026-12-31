@@ -63,6 +63,10 @@ export interface RulebookParams
 
     onReady?: (api:RulebookAPI) => void,
 
+    // Keeps everything inside the rulebook's own wrapper: nothing is set on <body> or added to <head>.
+    // The <pq-rulebook> element uses it, so a rulebook can sit on someone else's page.
+    contained?: boolean,
+
     // dynamic stuff used by system (hence underscore before)
     _sectionRoot?: RulebookSection
     _built?: boolean // the shortcodes were expanded and the sections were created once already
@@ -144,6 +148,7 @@ const createRulebookShell = (params:RulebookParams, node:HTMLElement) : HTMLElem
 {
     const shell = document.createElement("div");
     shell.className = "rulebook-shell";
+    if(params.contained) { shell.dataset.contained = ""; }
     shell.dataset.toc = params.toc === false ? "none" : (params.tocPosition === "right" ? "right" : "left");
     shell.dataset.tocPrint = params.tocInPrint ? "true" : "false";
 
@@ -222,7 +227,7 @@ const applyTheme = (params:RulebookParams) =>
 {
     // On <body>, so the paginated print copy (which is not inside the shell) inherits it too. The default
     // value is declared on body as well, so the per-rulebook value has to be set on the same element.
-    const root = document.body;
+    const root = params.contained ? params._shell : document.body;
     const explicitAccent = params.accent?.trim();
     if(explicitAccent)
     {
@@ -235,7 +240,7 @@ const applyTheme = (params:RulebookParams) =>
         root.style.removeProperty("--rb-accent");
         root.style.removeProperty("--rb-accent-soft");
     }
-    else
+    else if(!params.contained) // contained: the page's --accent is followed
     {
         const accent = pickAccent(params.title ?? DEFAULT_RULEBOOK_TITLE);
         root.style.setProperty("--rb-accent", accent.strong);
@@ -417,8 +422,9 @@ export const loadRulebookCallback = (params:RulebookParams) =>
     }
 
     // insert stylesheet
-    addDefaultRulebookStyles(document.head);
-    addCustomRulebookStyles(params, document.head);
+    const styleHome = params.contained ? (params._shell ?? node) : document.head;
+    addDefaultRulebookStyles(styleHome, params.contained);
+    addCustomRulebookStyles(params, styleHome);
     if(params._api) { dressRulebook(params); }
 
     if(params._api) { params.onReady?.(params._api); }

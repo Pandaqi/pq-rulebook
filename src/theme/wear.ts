@@ -63,26 +63,30 @@ const fetchText = async (path:string) =>
     catch { return null; }
 };
 
-const sheet = (href:string) =>
+const sheet = (home:HTMLElement) => (href:string) =>
 {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = href;
-    document.head.appendChild(link);
+    home.appendChild(link);
     return () => link.remove();
 };
 
 const put = (params:RulebookParams, theme:PlayTheme|null) =>
 {
     let sheets:string[] = [];
-    const off = wearOn(document.body, "body", (selector) =>
+    const inside = params.contained ? params._shell : null;
+    const before = new Set(Array.from(document.head.children));
+    const off = wearOn(inside ?? document.body, inside ? ".rulebook-shell" : "body", (selector) =>
     {
         const dressed = dress(theme?.source ?? null, theme?.url ?? ((path) => path), selector);
         sheets = [...dressed.sheets];
         return dressed;
     });
+    // The engine puts its style in <head>; a contained rulebook takes it into its own box.
+    if(inside) { for(const node of Array.from(document.head.children)) { if(!before.has(node)) { inside.appendChild(node); } } }
     const unmark = params._shell ? mark(params._shell, params.sectionColors !== false) : () => {};
-    const unlink = sheets.map(sheet);
+    const unlink = sheets.map(sheet(inside ?? document.head));
     return () =>
     {
         for(const remove of [off, unmark, ...unlink]) { remove(); }

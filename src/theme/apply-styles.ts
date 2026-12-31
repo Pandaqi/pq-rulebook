@@ -12,7 +12,17 @@ const CUSTOM_STYLE_ATTRIBUTE = "data-rulebook-custom";
 let embeddedStyles = "";
 export const setEmbeddedRulebookStyles = (css:string) => { embeddedStyles = css; };
 
-export const addDefaultRulebookStyles = (node:HTMLElement) =>
+// The built-in rules for the whole page, turned into rules for one wrapper.
+export const containStyles = (css:string) => css
+    .replace("*, *::before, *::after", ".rulebook-shell[data-contained] *, .rulebook-shell[data-contained] *::before")
+    .replace(/^html\s*\{[^}]*\}/m, "")
+    .replace(/^([ \t]*)body(?=\s*[{,]?\s*$)/gm, "$1:where(.rulebook-shell[data-contained])")
+    + `
+:where(.rulebook-shell[data-contained]) { --rb-accent: var(--accent, #6d4433); }
+.rulebook-shell[data-motion="still"] * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+`;
+
+export const addDefaultRulebookStyles = (node:HTMLElement, contained = false) =>
 {
     // One copy per page, no matter how many times a rulebook is loaded or reset. A page that already
     // ships this stylesheet as a real <link> (so the first paint is styled) counts as that copy: the
@@ -27,7 +37,7 @@ export const addDefaultRulebookStyles = (node:HTMLElement) =>
 
     const style = document.createElement("style");
     style.setAttribute(DEFAULT_STYLE_ATTRIBUTE, "true");
-    style.innerHTML = embeddedStyles;
+    style.innerHTML = contained ? containStyles(embeddedStyles) : embeddedStyles;
     node.appendChild(style);
 }
 
@@ -57,7 +67,7 @@ export const addCustomRulebookStyles = (params:RulebookParams, node:HTMLElement)
 
     // The old code wrote these on <head>, where they inherit to nothing. Body is where the rulebook's
     // own tokens live, and the paginated print copy inherits with the rest of the page.
-    const root = document.body;
+    const root = params.contained ? (params._shell ?? document.body) : document.body;
     if(params.fontBody) { root.style.setProperty("--body-font", params.fontBody); }
     if(params.fontHeader) { root.style.setProperty("--header-font", params.fontHeader); }
     if(params.fontSize) { root.style.setProperty("--rb-font-size", params.fontSize); }

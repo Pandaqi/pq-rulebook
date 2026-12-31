@@ -146,6 +146,10 @@ if(!rulesAidBundle.success)
 const rulesAidOutput = rulesAidBundle.outputs[0];
 console.log(`${pad("  ")}pq-rulebook.rules-aid.global.js  ${(Number(rulesAidOutput.size) / 1024).toFixed(0)} KB`);
 
+console.log(pad("bundle") + "dist/cli/main.js");
+const cli = await Bun.build({ entrypoints: [join(root, "src", "cli", "main.ts")], outdir: join(dist, "cli"), target: "node", minify: true });
+if(!cli.success) { for(const log of cli.logs) { console.error(log); } throw new Error("could not bundle the command"); }
+
 console.log(pad("verify") + "exports, specifiers, folder subpaths, copied files");
 await import("./verify.mjs");
 

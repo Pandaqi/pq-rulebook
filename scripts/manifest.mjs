@@ -8,6 +8,9 @@
  * `BUNDLE_FILE` is the standalone <script> build, written by `bun build` rather than copied.
  */
 export const STATIC_FILES = [
+    ["src/core/syntax-generated.js", "core/syntax-generated.js"],
+    ["src/core/syntax-generated.d.ts", "core/syntax-generated.d.ts"],
+    ["src/core/schema.json", "core/schema.json"],
     ["src/parser/marked-esm.js", "parser/marked-esm.js"],
     ["src/theme/style.css", "theme/style.css"],
     ["src/theme/engine/dress-generated.js", "theme/engine/dress-generated.js"],

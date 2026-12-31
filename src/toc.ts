@@ -1,3 +1,4 @@
+import { uniqueID } from "./unique";
 import type { RulebookParams } from "./rulebook";
 import { DEFAULT_SECTION_HEADER_CLASS, RulebookSection, unfoldAllSectionsAbove } from "./sections";
 
@@ -33,7 +34,7 @@ export class RulebookTOC
         toc.appendChild(toggle);
 
         const nav = document.createElement("nav");
-        nav.id = "rulebook-toc-nav-" + Math.random().toString(36).slice(2, 8);
+        nav.id = uniqueID("rulebook-toc-nav");
         nav.className = "rulebook-toc-nav";
         nav.setAttribute("aria-label", "Rulebook contents");
         toggle.setAttribute("aria-controls", nav.id);
@@ -250,13 +251,14 @@ export const createRulebookScrollTracker = (params:RulebookParams, shell:HTMLEle
 
     // after layout settles (fonts, images), the first state must be correct
     window.requestAnimationFrame(update);
-    setTimeout(update, 250);
+    const settle = setTimeout(update, 250);
 
     return {
         update,
         destroy()
         {
             disposed = true;
+            clearTimeout(settle);
             window.removeEventListener("scroll", schedule);
             window.removeEventListener("resize", schedule);
             if(frame) { window.cancelAnimationFrame(frame); }
